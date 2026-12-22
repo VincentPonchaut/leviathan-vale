@@ -16,5 +16,5 @@ export const TUNE = [
 const HS0 = .18;
 export function applyTune(S, v, k) { const p = S.pipe, h = S.hero, c = S.camera; if (!k || k in CAM) for (const q in CAM) c.o[q] = v[q];
   if (!k || k === 'size') { const n = HS0 * v.size / 100; if (n !== HS) { setHS(n); S.meadow.fit(); c.snap(); } } h.speedK = v.move / 100; h.jumpK = v.jump / 100;
-  G.uSC.value.w = NOON.air * v.haze / 100; G.uMist.value = v.mist / 100; G.uGrass.value = v.grass / 100; G.uWave.value = v.waves / 100; p.painted = false; p.u.uAO.value = 1; p.u.uInkC.value.set(.004, .008, .026, v.ink / 100); p.inkW = v.inkw / 100;
-  p.fu.uE.value = .385 * v.bright / 100; p.fu.uGr.value.set(1.09 * v.sat / 100, .33 * v.con / 100, .20, 0); p.fu.uLo.value.set(.007, .011, .024); p.fu.uHi.value.set(1, 1, 1); p.fu.uBl.value = .15; if (p.a) { p.u.tC.value = p.a.textures[0]; p.u.uInk.value = Math.max(.9, p.h / 820) * p.inkW; } }
+  G.uSC.value.w = NOON.air * v.haze / 100; G.uMist.value = v.mist / 100; G.uGrass.value = v.grass / 100; G.uWave.value = v.waves / 100; p.u.uAO.value = 1; p.u.uInkC.value.set(.004, .008, .026, v.ink / 100); p.inkW = v.inkw / 100;
+  p.fu.uE.value = .385 * v.bright / 100; p.fu.uGr.value.set(1.09 * v.sat / 100, .33 * v.con / 100, .20, 0); p.fu.uLo.value.set(.007, .011, .024); p.fu.uHi.value.set(1, 1, 1); p.fu.uBl.value = .15; if (p.a) p.u.uInk.value = Math.max(.9, p.h / 820) * p.inkW; }

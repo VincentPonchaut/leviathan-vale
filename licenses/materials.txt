@@ -1,0 +1,35 @@
+Pictures and shapes made by others, and where they come from
+============================================================
+
+Rock and ground scans (tex/rock_*, tex/ground_*)
+  "Rock 023" and "Ground 037", ambientCG.com, Creative Commons CC0 1.0 Universal.
+  Taken from the demo project of Terrain3D (github.com/TokisanGames/Terrain3D, MIT), where the files carry
+  those names. Levelled, repacked, and the ground overlaid with grass drawn for this game.
+
+Bark (tex/bark_oak_*, tex/bark_pine_*)
+  "Bark Brown 02" and "Bark Willow 02", polyhaven.com, CC0. Taken from ez-tree, levelled and repacked.
+
+Trees (js/treedata.js) and leaf sprigs (tex/leaf_*)
+  Grown offline with ez-tree 1.1.0, https://github.com/dgreenheck/ez-tree, and thinned for this game.
+
+  MIT License. Copyright (c) 2024 Daniel Greenheck
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+  to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+  the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+  THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+  CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+  IN THE SOFTWARE.
+
+Sharpening step (js/pipeline.js, "crisp")
+  Written after RCAS from AMD FidelityFX Super Resolution 1, https://github.com/GPUOpen-Effects/FidelityFX-FSR,
+  MIT License, Copyright (c) 2021 Advanced Micro Devices, Inc. The same permission notice as above applies.
+
+Hide (tex/hide_*) was drawn for this game.

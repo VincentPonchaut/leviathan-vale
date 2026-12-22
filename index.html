@@ -142,12 +142,16 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
     </dl>
     <div>
       <label for="q">Quality <select id="q"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+      <label for="up">Upscaled from <select id="up"><option value="auto">Automatic</option><option value=".4">40 % (fastest)</option><option value=".5">50 %</option><option value=".59">59 %</option><option value=".67">67 % (finest)</option><option value="1">100 % (no upscaling)</option></select></label>
       <label for="vol">Volume <input id="vol" type="range" min="0" max="1" step=".05"></label>
       <label for="inv">Invert vertical look <input id="inv" type="checkbox"></label>
       <label for="full" id="fullrow" hidden>Full screen <input id="full" type="checkbox"></label>
       <label for="calm">Calmer camera <input id="calm" type="checkbox"></label>
+      <p style="margin:.8em 0"><button id="speed" class="alt">Check the speed</button></p>
+      <textarea id="spout" readonly hidden aria-label="Speed check" style="width:100%;height:64px;box-sizing:border-box;border:0;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--deep);background:var(--ink);white-space:pre"></textarea>
       <p>A gamepad works too: left trigger gazes, right trigger is fast, A jumps, X leaps, Y calls. Left bumper holds time, X then fires, up on the pad goes there.</p>
       <p>Water: waves, sun glitter and light on the lake bed are adapted from <a href="https://patch.gg/rehan/sierra-water" target="_blank" rel="noopener">Sierra Water by Rehan</a> (MIT). Foam texture by Rehan, unchanged, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+      <p>Trees grown with <a href="https://github.com/dgreenheck/ez-tree" target="_blank" rel="noopener">ez-tree by Daniel Greenheck</a> (MIT). Rock and moss scans from <a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, bark from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). Sharpening after AMD FidelityFX RCAS (MIT).</p>
     </div>
   </div>
 </section>

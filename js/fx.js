@@ -5,7 +5,7 @@ import { H, cascadePath, ISLANDS, THRONE, FALLS } from './world.js';
 import { SOFT, overU } from './pipeline.js';
 import { UPDRAFTS } from './player.js';
 
-export function over(o) { const m = mk({ ...o, transparent: true, depthTest: false }); m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendEquation = THREE.AddEquation; m.side = o.side ?? THREE.DoubleSide; return m; }
+export function over(o) { const m = mk({ ...o, transparent: true, depthTest: false }); m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; m.blendEquation = THREE.AddEquation; m.side = o.side ?? THREE.DoubleSide; return m; }
 const quad = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
 const PUFF = /* glsl */`
 float puff(vec2 q,float seed,float t,out vec3 n){ float r=length(q); vec2 u=q*.23+vec2(seed*3.7,seed*1.9); float a=textureLod(uNoise,u+t*.004,2.6).b,b=textureLod(uNoise,u*2.7-t*.007,2.).r; float d=a*.6+b*.4; float m=sat(1.-r*r); n=normalize(vec3(q*1.15+(vec2(textureLod(uNoise,u+t*.004+vec2(.02,0.),2.6).b,textureLod(uNoise,u+t*.004+vec2(0.,.02),2.6).b)-a)*-2.2,sqrt(max(.05,1.-r*r)))); return smoothstep(.34,.70,m*(.50+d*.85)); }
