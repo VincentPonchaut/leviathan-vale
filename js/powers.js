@@ -22,7 +22,7 @@ export const POWERS = [
   { id: 'rise', n: 'Rising Wind', d: 'Hold and let go: a column of wind. The longer you held, the higher it goes', i: 'M6 21c8-1 12-3 12-5s-12-2-12-5 9-2 9-5-4-3-4-3M12 3l-2 2M12 3l2 2' },
   { id: 'bounce', n: 'Rebound', d: 'Hold and let go. For a while, every fall throws you back higher', i: 'M3 20c1-6 3-8 4-8s2 3 3 8c1-10 3-16 5-16s4 6 5 12M2 21h20' },
 ];
-const EDGE = 3480, UP = V(0, 1, 0), a = V(0, 0, 0), b = V(0, 0, 0), c0 = V(0, 0, 0), n0 = V(0, 0, 0);
+const EDGE = 1e9, UP = V(0, 1, 0), a = V(0, 0, 0), b = V(0, 0, 0), c0 = V(0, 0, 0), n0 = V(0, 0, 0);
 
 export class Powers {
   constructor(S, sel) {

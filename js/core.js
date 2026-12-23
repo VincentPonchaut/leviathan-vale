@@ -22,7 +22,7 @@ export const G = {
   uHz: { value: new THREE.Vector4(.27, .60, 1.20, .62) }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uTex: { value: 1 }, uCau: { value: null }, uSkyT: { value: new THREE.Vector3(1, 1, 1) }, uSeaL: { value: new THREE.Vector3(1, 1, 1) }, uPfL: { value: new THREE.Vector3(1.85, 1.84, 1.80) }, uPfS: { value: new THREE.Vector3(.80, 1.08, 1.62) },
   uSkyC: { value: [[.012,.085,.46],[.050,.300,.98],[.42,.86,1.30],[.42,.72,1.36],[.60,.92,1.52],[1.12,1.38,1.80],[2.35,2.28,2.15],[1,.86,.62]].map(a => new THREE.Vector3(...a)) }, uSkyP: { value: new THREE.Vector4(1, 1, 1, 0) }, uFoL: { value: new THREE.Vector3(1, 1, 1) },
   uCl: { value: null }, uCn: { value: null }, uCloT: { value: null }, uCloM4: { value: new THREE.Matrix4() }, uCloL: { value: new THREE.Vector3(2.34, 2.44, 2.48) }, uCloM: { value: new THREE.Vector3(1.14, 1.36, 1.80) }, uCloS: { value: new THREE.Vector3(.60, .80, 1.32) }, uCloD: { value: new THREE.Vector3(.25, .42, .84) }, uSkyB: { value: null },
-  uLamp: { value: [0, 1].map(() => new THREE.Vector4(0, -1e4, 0, 0)) }, uLampC: { value: [0, 1].map(() => new THREE.Vector3(1, 1, 1)) }, uHS: { value: .18 }, uShN: { value: new THREE.Vector2(.035, .0005) }, uMatC: { value: null }, uMatD: { value: null }, uLeafC: { value: null }, uImpA: { value: null }, uImpB: { value: null }, uGH: { value: null }, uGHo: { value: new THREE.Vector4(0, 0, 64, 0) }, uSh4: { value: null }, uShG: { value: new THREE.Matrix4() }, uJit: { value: 0 }, uMip: { value: 1 }, uMv: { value: 0 }, uNight: { value: 0 }, uCity: { value: 0 }, uFld: { value: null }, uFldP: { value: new THREE.Vector4(14, 0, 0, 0) }, uScar: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -9999, 0, 0)) }, uScarT: { value: new THREE.Vector4(99, 99, 99, 99) }, uBlow: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSlow: { value: 0 }, uGaze: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrass: { value: 1 }, uMist: { value: 1 }, uWave: { value: 1 },
+  uLamp: { value: [0, 1].map(() => new THREE.Vector4(0, -1e4, 0, 0)) }, uLampC: { value: [0, 1].map(() => new THREE.Vector3(1, 1, 1)) }, uHS: { value: .18 }, uDo: { value: new THREE.Vector4(0, 0, DOM, CELL) }, uOut: { value: 0 }, uHC: { value: null }, uFar0: { value: new THREE.Vector2(6400, 9200) }, uShN: { value: new THREE.Vector2(.035, .0005) }, uMatC: { value: null }, uMatD: { value: null }, uLeafC: { value: null }, uImpA: { value: null }, uImpB: { value: null }, uGH: { value: null }, uGHo: { value: new THREE.Vector4(0, 0, 64, 0) }, uSh4: { value: null }, uShG: { value: new THREE.Matrix4() }, uJit: { value: 0 }, uMip: { value: 1 }, uMv: { value: 0 }, uNight: { value: 0 }, uCity: { value: 0 }, uFld: { value: null }, uFldP: { value: new THREE.Vector4(14, 0, 0, 0) }, uScar: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -9999, 0, 0)) }, uScarT: { value: new THREE.Vector4(99, 99, 99, 99) }, uBlow: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSlow: { value: 0 }, uGaze: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrass: { value: 1 }, uMist: { value: 1 }, uWave: { value: 1 },
   uPulse: { value: new THREE.Vector4(0, 0, 0, -1) }, uPulseA: { value: 0 }
 };
 
@@ -34,7 +34,7 @@ precision highp float; precision highp int; precision highp sampler2D; precision
 #define DOM ${DOM.toFixed(1)}
 #define CELL ${CELL}
 #define PI 3.14159265
-uniform vec2 uShN; uniform float uSlow, uTex; uniform sampler2D uCau; uniform vec3 uSkyT; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
+uniform vec4 uDo; uniform float uOut; uniform vec2 uFar0; uniform vec2 uShN; uniform float uSlow, uTex; uniform sampler2D uCau; uniform vec3 uSkyT; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
 uniform sampler2D uNoise, uWater, uSky, uH, uNrm, uLeaf, uLeaf2, uMask, uPool, uDet; uniform sampler3D uVol;
 uniform sampler2DShadow uSh0, uSh1, uSh2, uSh3, uSh4; uniform mat4 uShM[4], uShG; uniform sampler2DArray uMatC, uMatD; uniform sampler2D uLeafC, uGH; uniform vec4 uGHo; uniform float uJit,uMip,uMv; uniform float uNight,uCity; uniform vec4 uLamp[2]; uniform vec3 uLampC[2]; uniform sampler2D uFld; uniform vec4 uFldP,uScar[4],uScarT,uBlow[2];
 vec2 octE(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 e=n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return e*.5+.5;}
@@ -55,9 +55,10 @@ vec3 h31(float p){vec3 q=fract(vec3(p)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+3
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 float vn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(uVol,(i+f+.5)/64.,0.).r;}
 #define POOLC vec2(1075.,-850.)
-float hAt(vec2 xz){vec2 t=clamp((xz+DOM*.5)/CELL,vec2(1.),vec2(2045.));ivec2 i=ivec2(t);vec2 f=t-vec2(i),g=1.-f;vec2 f2=f*f,f3=f2*f;
+vec2 uvH(vec2 xz){return (xz-uDo.xy)/uDo.z+.5;}
+float hAt(vec2 xz){vec2 t=uvH(xz)*2048.;if(uOut<1.5)t=clamp(t,vec2(1.),vec2(2045.));else t=mod(t,2048.);ivec2 i=ivec2(t);vec2 f=t-vec2(i),g=1.-f;vec2 f2=f*f,f3=f2*f;
   vec4 X=vec4(g.x*g.x*g.x,4.-6.*f2.x+3.*f3.x,1.+3.*f.x+3.*f2.x-3.*f3.x,f3.x)/6.,Z=vec4(g.y*g.y*g.y,4.-6.*f2.y+3.*f3.y,1.+3.*f.y+3.*f2.y-3.*f3.y,f3.y)/6.;float h=0.;
-  for(int j=0;j<4;j++){ivec2 q=i+ivec2(-1,j-1);h+=Z[j]*(X.x*texelFetch(uH,q,0).r+X.y*texelFetch(uH,q+ivec2(1,0),0).r+X.z*texelFetch(uH,q+ivec2(2,0),0).r+X.w*texelFetch(uH,q+ivec2(3,0),0).r);}
+  for(int j=0;j<4;j++){ivec2 q=i+ivec2(-1,j-1);h+=Z[j]*(X.x*texelFetch(uH,q&2047,0).r+X.y*texelFetch(uH,(q+ivec2(1,0))&2047,0).r+X.z*texelFetch(uH,(q+ivec2(2,0))&2047,0).r+X.w*texelFetch(uH,(q+ivec2(3,0))&2047,0).r);}
   float m=smoothstep(LAKE+.5,LAKE+6.,h)*smoothstep(300.,380.,distance(xz,POOLC))*smoothstep(26.,70.,distance(xz,vec2(1462.,-447.)));
   return h+m*((textureLod(uDet,xz/46.,0.).r-.5)*1.9+(textureLod(uDet,xz/17.3+.37,0.).r-.5)*.7);}
 bool inSea(vec3 p){return p.y<SEA&&dot(p.xz,p.xz)>RS*RS;}
@@ -92,7 +93,7 @@ vec3 airCol(vec3 rd){vec3 d=normalize(vec3(rd.x,max(rd.y,.0)*.4+.05,rd.z));float
 float airTau(float y0,float dy,float L){ // integral of density along a segment
   const float a=.00034,H=380.,b=.000054;float k=dy/H;float e=exp(-max(y0,-60.)/H);
   return uSC.w*(a*e*(abs(k*L)<1e-3?L:(1.-exp(-clamp(k*L,-6.,60.)))/k)+b*L);}
-vec3 air(vec3 c,vec3 p0,vec3 rd,float L,float lit){vec3 T=exp(-airTau(p0.y,rd.y,L)*vec3(.60,.88,1.22));return c*T+airCol(rd)*mix(.62,1.,lit)*(1.-T);}
+vec3 air(vec3 c,vec3 p0,vec3 rd,float L,float lit){vec3 T=exp(-airTau(p0.y,rd.y,L)*vec3(.60,.88,1.22))*smoothstep(uFar0.y,uFar0.x,L);return c*T+airCol(rd)*mix(.62,1.,lit)*(1.-T);}
 
 // ---- sun shadows, three cascades + drifting cloud shade
 uniform sampler2D uCloT; uniform mat4 uCloM4; float cloudSh(vec3 p){vec2 u=(uCloM4*vec4(p,1.)).xy;return texture(uCloT,u).r;}
@@ -113,13 +114,13 @@ vec3 pulseGlow(vec3 p){if(uPulse.w<0.)return vec3(0.);float d=distance(p,uPulse.
 vec3 ambient(vec3 n){return mix(vec3(.58,.70,.92),vec3(.78,1.16,1.74),n.y*.5+.5)*uAmb+vec3(.16,.12,.06)*sat(dot(n,normalize(vec3(uSun.x,0.,uSun.z)))*.5+.5);}
 vec4 leafT(vec2 u){return uSB.y>.5?texture(uLeaf2,u):texture(uLeaf,u);}
 // ember, white, autumn: the lands behind the mountains (world.js asks the same question)
-vec3 landW(vec2 p){float r=length(p);if(r<2350.||p.y<-.42*r)return vec3(0.);float a=atan(p.y,p.x);if(a<-1.)a+=6.2831853;float k=smoothstep(2480.,2780.,r+60.*sin(a*9.)+35.*sin(a*23.))*smoothstep(-.40,-.32,p.y/r);a+=.06*sin(r*.011)+.04*sin(r*.027+1.);float e=1.-smoothstep(.86,1.,a),w=smoothstep(2.16,2.30,a);return vec3(e,(1.-e)*(1.-w),w)*k;}
+vec3 landW(vec2 p){if(uOut>.5)return textureLod(uMask,uvH(p),0.).bga;float r=length(p);if(r<2350.||p.y<-.42*r)return vec3(0.);float a=atan(p.y,p.x);if(a<-1.)a+=6.2831853;float k=smoothstep(2480.,2780.,r+60.*sin(a*9.)+35.*sin(a*23.))*smoothstep(-.40,-.32,p.y/r);a+=.06*sin(r*.011)+.04*sin(r*.027+1.);float e=1.-smoothstep(.86,1.,a),w=smoothstep(2.16,2.30,a);return vec3(e,(1.-e)*(1.-w),w)*k;}
 vec3 grassC0(vec2 p);
 vec3 grassCol(vec2 p){vec3 g=grassC0(p),l=landW(p);if(l.z<=0.)return g;float a=textureLod(uNoise,p/137.,0.).r,b=textureLod(uNoise,p/19.+.2,0.).b,c=textureLod(uNoise,p/5.,0.).r;vec3 q=mix(vec3(.17,.050,.008),vec3(.40,.155,.020),smoothstep(.34,.60,a*.65+b*.35));q=mix(q,vec3(.60,.34,.055),smoothstep(.54,.74,a*.4+b*.6));return mix(g,q*(.75+.5*c),l.z);}
 vec3 grassC0(vec2 p){float a=textureLod(uNoise,p/520.,0.).r*.6+textureLod(uNoise,p/91.+.3,1.).b*.4,c=textureLod(uNoise,p/23.,1.).r;
   float t=a+(c-.5)*.10;vec3 g=mix(vec3(.070,.220,.050),vec3(.110,.300,.050),smoothstep(.42,.45,t));g=mix(g,vec3(.170,.370,.058),smoothstep(.52,.55,t));g=mix(g,vec3(.265,.430,.085),smoothstep(.63,.67,t));
   if(uSB.y>0.){float f1=textureLod(uNoise,p/11.3,0.).b,f2=textureLod(uNoise,p/3.1+.4,0.).r,m=a*.55+c*.25+f1*.2;vec3 q=mix(vec3(.024,.066,.012),vec3(.072,.165,.024),smoothstep(.30,.62,m));q=mix(q,vec3(.205,.265,.048),smoothstep(.50,.80,m+(f2-.5)*.25)*.75);q=mix(q,vec3(.135,.105,.050),smoothstep(.62,.76,f1*.6+c*.4)*.35);g=mix(g,q*(.72+.56*f2),uSB.y);}
-  return mix(g,mix(mix(vec3(.62,.20,.30),vec3(.92,.42,.50),smoothstep(.45,.55,t)),vec3(.42,.13,.16)*(.6+.8*c),uSB.y),texture(uMask,(p+DOM*.5)/DOM).g);}
+  return mix(g,mix(mix(vec3(.62,.20,.30),vec3(.92,.42,.50),smoothstep(.45,.55,t)),vec3(.42,.13,.16)*(.6+.8*c),uSB.y),(uOut<.5?texture(uMask,uvH(p)).g:0.));}
 float flowerMask(vec2 p){return smoothstep(.57,.66,textureLod(uNoise,p/110.+.17,0.).b);}
 // height of the ground near the eye, from a small map redrawn as you move (four reads instead of thirty)
 float hG(vec2 xz){vec2 u=(xz-uGHo.xy)/uGHo.z*1024.-.5;vec2 f=fract(u);ivec2 i=ivec2(floor(u));if(any(lessThan(i,ivec2(0)))||any(greaterThan(i,ivec2(1022))))return hAt(xz);return mix(mix(texelFetch(uGH,i,0).r,texelFetch(uGH,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uGH,i+ivec2(0,1),0).r,texelFetch(uGH,i+ivec2(1,1),0).r,f.x),f.y);}

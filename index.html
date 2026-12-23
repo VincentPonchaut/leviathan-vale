@@ -148,6 +148,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-item
 label{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:44px}
 select,input[type=range]{width:180px;font:16px Figtree,system-ui,sans-serif;accent-color:var(--coral)}select{height:44px;border-radius:10px;border:0;padding:0 12px;background:var(--ink);color:var(--deep)}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
+#world{margin:0 0 34px;display:grid;gap:12px;justify-items:start}#chart{width:min(100%,560px);height:auto;aspect-ratio:1;border-radius:18px;display:block}#world figcaption{max-width:52ch;font-size:15px;line-height:1.5;opacity:.85}
 #list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 40px;max-width:1200px}
 #list li{display:grid;gap:3px;justify-items:start;align-content:start;opacity:.55}#list li.ok{opacity:1}
 #list b{font:400 24px/1.15 Marcellus,Georgia,serif}#list li:not(.ok) b{font:400 16px/1.4 Figtree,system-ui,sans-serif}
@@ -194,6 +195,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
 <section id="journal" class="sheet" hidden>
   <div><h2>Journal</h2><p id="count" style="margin:.5em 0 0"></p></div>
   <div class="row"><button id="jback">Back to the valley</button></div>
+  <figure id="world"><canvas id="chart" width="768" height="768" aria-label="Map of the round world"></canvas><figcaption>The world is round. Go far enough any way and you come home from the other side. Click on a country you have been to and you are there.</figcaption></figure>
   <ul id="list"></ul>
 </section>
 

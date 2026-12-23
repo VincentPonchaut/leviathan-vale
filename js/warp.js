@@ -5,7 +5,7 @@ import { H, HN, solids } from './world.js';
 import { over } from './fx.js';
 import { SOFT } from './pipeline.js';
 
-const SLOW = .1, REACH = 7000, EDGE = 3560, UP = V(0, 1, 0), a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0), n = V(0, 0, 0);
+const SLOW = .1, REACH = 7000, EDGE = 1e9, UP = V(0, 1, 0), a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0), n = V(0, 0, 0);
 const EMBER = [1.9, .62, .16];
 
 // First thing met along a ray: ground, rock, a creature, or the top of the water.
@@ -14,7 +14,7 @@ export function trace(o, d, max, skip = 0, water = true) {
   let t = skip, last = skip; const p = V(0, 0, 0); let top = 1e9;
   if (water && d.y < 0) { const wet = Math.hypot(o.x, o.z) > R && o.y < SEA || Math.hypot(o.x, o.z) < R && o.y < LAKE; if (!wet) { const t1 = (SEA - o.y) / d.y; if (t1 > 0 && Math.hypot(o.x + d.x * t1, o.z + d.z * t1) > R) top = t1; else { const t2 = (LAKE - o.y) / d.y; if (t2 > 0 && Math.hypot(o.x + d.x * t2, o.z + d.z * t2) < R) top = t2; } } }
   for (let i = 0; i < 1400 && t < max; i++) {
-    p.copy(o).addScaledVector(d, t); if (Math.hypot(p.x, p.z) > EDGE + 60 || p.y > 3200) return null;
+    p.copy(o).addScaledVector(d, t); if (Math.hypot(p.x, p.z) > EDGE + 60 || p.y > (d.y > 0 ? 3200 : 1e9)) return null;
     if (t >= top) { p.copy(o).addScaledVector(d, top); return { t: top, p, water: 1 }; }
     let step = clamp((p.y - H(p.x, p.z)) * .3, -1, p.y > 1900 ? 40 : 12), hit = null; if (step <= 0) { let lo = last, hi = t; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; p.copy(o).addScaledVector(d, m); if (p.y < H(p.x, p.z)) hi = m; else lo = m; } p.copy(o).addScaledVector(d, lo); return { t: lo, p }; }
     step = Math.max(step, .02 + t * .0004); for (const s of list) { const dc = p.distanceTo(s.c), e = dc > s.rad + 2 ? dc - s.rad : s.sd(p); if (e < .01 + t * .00004) { hit = s; break; } step = Math.min(step, Math.max(e * .85, .01)); }

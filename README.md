@@ -44,6 +44,8 @@ On the back of a giant the view steps back so you can see whose back it is (slid
 
 *Calmer camera* in the pause menu turns off the flashes of ink, the cuts and most of the shake.
 
+The world is round and fifteen times the size of the valley. Past the mountains the sea goes on, with 24 countries and hundreds of loose islands in it: stone crowds, walls a mile high, ringed lagoons, dunes, ember fields, terraces. Go far enough any way and you come home from the other side. The journal keeps the map, and a click on it takes you back to any country you have seen.
+
 In the middle of the valley stands a tower with a road winding up it; run it, climb it, swing up it or go straight up with E, which also carries you through whatever rock hangs overhead. Loose stones and cliff ledges lead to it from all sides. Behind the mountains lie three more countries: one of black columns and fire in the east, one of white dunes in the south, one of autumn woods in the west.
 
 Three roads of wind cross the valley. Fly into one and it carries you.

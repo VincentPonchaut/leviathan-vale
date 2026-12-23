@@ -76,7 +76,7 @@ export class Player {
     }
     if (this.mode === 'ground' || this.mode === 'air' && this.spd * this.vk < 60) this.body();
     if (!isFinite(P.x + P.y + P.z)) { this.teleport(START.x, null, START.z); }
-    const rad = Math.hypot(P.x, P.z); if (rad > 3600) { const k = 3600 / rad; P.x *= k; P.z *= k; } if (P.y > (this.roof || 2600)) S.y = Math.min(S.y, 0);
+    const rad = Math.hypot(P.x, P.z);  if (P.y > (this.roof || 2600)) S.y = Math.min(S.y, 0);
     // ---- water crossing
     const wet = this.wet(P); if (wet !== this.wasWet) { const sp = S.length(); this.fx.splash(P, clamp(sp / 14, .5, 4)); this.ev.splash = clamp(sp / 26, .25, 1); this.wasWet = wet; }
     if (this.mode === 'ground') { this.airJumps = this.jumps; this.airLeap = 1; this.air = 0; } else if (this.mode === 'swim' || this.mode === 'climb') { this.airJumps = this.jumps; this.airLeap = 1; this.air = 0; } else this.air += dt;
