@@ -34,7 +34,7 @@ All of them gather for as long as you hold the key, and act when you let go. The
 1. **Great Leap**: hold, aim, let go.
 2. **Light Step**: hold, aim, let go: a light flies. Hold again (it slows down), let go: you are where it is, even in flight.
 3. **Falling Star**: hold and let go: up through the clouds. Look for a place as long as you like, press and let go: down on it.
-4. **Drawn Way**: hold, and draw a line over the land with the mouse, however far, even on the face of the standing sea. Let go and you are running along it.
+4. **Drawn Way**: press the key and a point of light appears. Carry it anywhere, then hold the left mouse button to draw a line over the land, however far, even on the face of the standing sea. Let go and you are running along it. While the key is still down you can draw again. C, the right button or walking away: never mind.
 5. **Red Thread**: hold, and tie a thread to anything in sight; a dotted line shows how it will throw you. Let go: it hurls you there, and past it. Hold again on the way to tie the next one.
 6. **Held Breath**: the world stops, you do not.
 7. **Rising Wind**: a column of wind.

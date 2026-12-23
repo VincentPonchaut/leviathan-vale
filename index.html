@@ -72,6 +72,17 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
 #gauge em{position:absolute;right:14px;bottom:58.8%;transform:translateY(50%);font-style:normal;font-size:13px;white-space:nowrap;opacity:.85;transition:opacity .3s}#gauge.near em{opacity:0}
 #me{position:absolute;left:50%;width:14px;height:14px;margin:0 0 -7px -7px;border-radius:50%;background:var(--coral);border:2px solid #fff;transition:bottom .2s linear}
 #alt{position:absolute;right:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+#nib{position:absolute;left:0;top:0;opacity:0;transition:opacity .12s;will-change:transform}
+#nib.on{opacity:1}
+#nib svg{position:absolute;left:-40px;top:-40px;width:80px;height:80px;overflow:visible;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(0,10,30,.95)) drop-shadow(0 0 9px rgba(96,150,255,.95))}
+#nib .r{animation:nib 5s linear infinite;transition:scale .16s cubic-bezier(.2,.9,.3,1)}
+#nib .t{stroke-width:1.6;opacity:.85;transition:opacity .12s,scale .16s}
+#nib .d{fill:#fff;stroke:none;transition:scale .16s,fill .12s}
+#nib.ink .r{scale:.56;animation-duration:.9s}
+#nib.ink .t{opacity:0;scale:.6}
+#nib.ink .d{scale:1.5;fill:#d9c6ff}
+#nib.no svg{opacity:.45}
+@keyframes nib{to{rotate:360deg}}
 #ret{position:absolute;left:50%;top:50%;opacity:0;transform:scale(1.5);transition:opacity .15s,transform .25s cubic-bezier(.2,.9,.3,1)}#ret.on{opacity:1;transform:none}
 #ret svg{position:absolute;left:-46px;top:-46px;width:92px;height:92px;overflow:visible;fill:none;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 3px rgba(0,14,26,.8))}
 #ret .arc{transform-origin:46px 46px;transition:transform .25s;transform:rotate(45deg) scale(1.18);opacity:.6}#ret.ok .arc{transform:none;opacity:1;stroke:#ffb26b}#ret .lid{opacity:0;transform-origin:46px 46px;transform:scaleY(.1);transition:.25s}#ret.alive .lid{opacity:1;transform:none}#ret .dot{fill:#fff;stroke:none}#ret.ok .dot{fill:#ff8a4a}
@@ -86,6 +97,7 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
   <div id="plate" class="name"><b></b><span></span><i></i></div>
   <div id="beacons" aria-hidden="true"></div>
   <div id="mark"><div><kbd>G</kbd><span></span></div></div>
+  <div id="nib" aria-hidden="true"><svg viewBox="-40 -40 80 80"><g class="r"><path d="M0-19a19 19 0 0 1 16.5 9.5M16.5 9.5A19 19 0 0 1 0 19M-16.5 9.5a19 19 0 0 1 0-19"/></g><path class="t" d="M0-33v9M0 24v9M-33 0h9M24 0h9"/><path class="d" d="M0-7.5L5 0 0 7.5-5 0z"/></svg></div>
   <div id="ret" aria-hidden="true"><svg viewBox="0 0 92 92"><g class="arc"><path d="M46 12a34 34 0 0 1 24 10M80 46a34 34 0 0 1-10 24M46 80a34 34 0 0 1-24-10M12 46a34 34 0 0 1 10-24"/><path d="M46 4v9M88 46h-9M46 88v-9M4 46h9"/></g><path class="lid" d="M22 46q24-22 48 0q-24 22-48 0z"/><circle class="dot" cx="46" cy="46" r="2.6"/></svg><span></span></div>
   <div id="gauge" aria-hidden="true"><em>sea level</em><div id="me"><div id="alt"></div></div></div>
   <div id="pow"><div></div><kbd data-k="f">F</kbd><b></b></div>
