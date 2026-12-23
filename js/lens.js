@@ -52,13 +52,18 @@ export class Lens {
           // embers
           vec2 g=vec2(an*7.6,r*7.-R*9.); vec2 id=floor(g),h=fract(g)-.5; float e=h21(id+sd*31.); float sp=exp(-dot(h,h)*(70.+60.*f))*step(.86,e)*smoothstep(-.7,-.1,r-R)*smoothstep(.25,.0,r-R)*(1.-f); C+=gl*sp*2.2; }
         if(A<.003&&dot(C,C)<.00001)discard; o=vec4(C,min(A,1.)); }`, this.uS, over);
-    this.st = 9; this.f = 0; this.left = 0; this.way = 0; this.c = 0; this.b = 0; this.t = 0; }
+    // the great cut: for a few frames there is nothing but dark and one line
+    this.uL = { uK: { value: new THREE.Vector4(9, 0, 0, 0) }, uA: { value: new THREE.Vector4(0, 0, 1, 1) } };
+    this.cutl = fs(/* glsl */`uniform vec4 uK,uA; void main(){ float t=uK.x,k=uK.y; vec2 as=vec2(uK.z,1.),a=uA.xy*as,b=uA.zw*as,d=b-a; float L=max(length(d),.05); d/=L; vec2 q=vU*as-a; float s=dot(q,d)/L,l=dot(q,vec2(-d.y,d.x)); float n=texture(uNoise,vec2(s*1.6+uK.w,l*2.+uK.w)).r-.5,m=texture(uNoise,vec2(s*7.-uK.w,l*9.)).b-.5; float e=smoothstep(-.12,.25,s)*smoothstep(1.16,.72,s),w=(.0045+.020*k*exp(-t*22.))*e*(1.-smoothstep(.10,.42,t)); float x=abs(l+n*.010*(1.-exp(-t*30.)))-w*(1.+m*.9); float ln=smoothstep(.0022,-.0006,x)*step(1e-4,w); float dk=(t<.075?.93:.93*exp(-(t-.075)*17.))*k; vec3 c=vec3(1.,.98,1.)*ln*(t<.075?1.:1.7); float rim=smoothstep(.020+.03*k,.0,x)*e*exp(-t*9.)*(1.-ln); c+=vec3(1.5,.16,.10)*rim*.8+vec3(.30,.05,1.1)*smoothstep(.09,.0,x)*e*exp(-t*12.)*.35*(1.-ln); float A=max(dk*(1.-ln),ln); if(A<.004&&dot(c,c)<1e-5)discard; o=vec4(c,min(A,1.)); }`, this.uL, over);
+    this.lt = 9; this.st = 9; this.f = 0; this.left = 0; this.way = 0; this.c = 0; this.b = 0; this.t = 0; }
   // f: how deep in a cloud, spd: world units a second; c: how far beyond himself; to: where he flies to, at: where he is (0..1)
-  update(rdt, { f, spd, c, to, at, calm }) { this.t += rdt; this.st += rdt; this.uS.uK.value.x = calm ? this.st + .105 : this.st; const s = ss(4, 120, spd); this.f = damp(this.f, f * (.35 + .65 * s), f > this.f ? 7 : 4, rdt); this.way += rdt * (.10 + 1.15 * s ** .7) * (calm ? .4 : 1); this.left = Math.max(0, this.left - rdt * .62); this.c = damp(this.c, c, c > this.c ? 9 : 14, rdt); this.b = Math.max(0, this.b - rdt * 5.5);
+  update(rdt, { f, spd, c, to, at, calm }) { this.t += rdt; this.st += rdt; this.lt += rdt; this.uL.uK.value.x = this.lt; this.uL.uK.value.z = innerWidth / innerHeight; this.uS.uK.value.x = calm ? this.st + .105 : this.st; const s = ss(4, 120, spd); this.f = damp(this.f, f * (.35 + .65 * s), f > this.f ? 7 : 4, rdt); this.way += rdt * (.10 + 1.15 * s ** .7) * (calm ? .4 : 1); this.left = Math.max(0, this.left - rdt * .62); this.c = damp(this.c, c, c > this.c ? 9 : 14, rdt); this.b = Math.max(0, this.b - rdt * 5.5);
     const F = this.uF, C = this.uC, as = innerWidth / innerHeight; F.uK.value.set(this.f * (calm ? .45 : .88), this.left * (calm ? .4 : 1), this.way, s); F.uQ.value.set(to.x, to.y, as, 0); C.uK.value.set(this.c * (calm ? .55 : 1), calm ? 0 : this.b, this.t, 0); C.uQ.value.set(at.x, at.y, as, 0); this.uS.uQ.value.set(at.x, at.y, as, 0); }
   // out of a cloud: some of it comes along
   cling(k) { this.left = Math.max(this.left, .35 + .65 * k); }
   loose() { this.b = 1; }
+  // a and b: where the cut begins and ends, on the screen
+  line(a, b, k) { this.lt = 0; this.uL.uK.value.set(0, k, innerWidth / innerHeight, Math.random()); this.uL.uA.value.set(a.x, a.y, b.x, b.y); }
   strike(k, of = 0) { if (this.st < .12 && this.uS.uK.value.y > k) return; this.st = 0; this.uS.uK.value.set(0, k, of, Math.random()); }
-  draw(r) { const ac = r.autoClear; r.autoClear = false; if (this.f > .01 || this.left > .01) pass(r, this.fluff, null); if (this.c > .01 || this.b > .01) pass(r, this.chaos, null); if (this.st < 1.9) pass(r, this.hit, null); r.autoClear = ac; }
+  draw(r) { const ac = r.autoClear; r.autoClear = false; if (this.f > .01 || this.left > .01) pass(r, this.fluff, null); if (this.c > .01 || this.b > .01) pass(r, this.chaos, null); if (this.st < 1.9) pass(r, this.hit, null); if (this.lt < .6) pass(r, this.cutl, null); r.autoClear = ac; }
 }

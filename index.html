@@ -51,7 +51,7 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
     <span><kbd data-k="w">W</kbd><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd> move</span>
     <span><kbd>Shift</kbd> tap again and again: faster</span>
     <span><kbd>Space</kbd> jump, hold in air for wings</span>
-    <span><kbd data-k="e">E</kbd> your power</span><span><kbd>Tab</kbd> choose the power</span>
+    <span><kbd>X</kbd> your blade</span><span><kbd data-k="e">E</kbd> your power</span><span><kbd>Tab</kbd> choose the power</span>
     <span><kbd>Right mouse</kbd> gaze at a giant</span>
     <span><kbd>R</kbd> hold time, aim and warp</span>
     <span><kbd data-k="f">F</kbd> call</span>
@@ -135,7 +135,7 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
 </style>
 <div id="stick"><div id="nub"></div></div>
 <div id="pads">
-  <button data-t="jump">Jump</button><button data-t="leap">Power</button><button data-t="pw">Choose</button><button data-t="sprint">Fast</button><button data-t="gaze">Gaze</button><button data-t="rise">Up</button><button data-t="dive">Down</button><button data-t="chain">Chain</button><button data-t="call">Call</button><button data-t="aim">Hold time</button><button data-t="go">Go</button><button data-t="menu">Menu</button>
+  <button data-t="jump">Jump</button><button data-t="leap">Power</button><button data-t="pw">Choose</button><button data-t="sprint">Fast</button><button data-t="gaze">Gaze</button><button data-t="rise">Up</button><button data-t="dive">Down</button><button data-t="cut">Blade</button><button data-t="chain">Chain</button><button data-t="call">Call</button><button data-t="aim">Hold time</button><button data-t="go">Go</button><button data-t="menu">Menu</button>
 </div>
 
 <style>
@@ -167,6 +167,7 @@ body::after{content:'';position:fixed;inset:0;z-index:4;background:#dff3ff;opaci
       <dt><kbd data-k="c">C</kbd></dt><dd>Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down</dd>
       <dt><kbd>Right mouse</kbd> <kbd data-k="v">V</kbd></dt><dd>The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island, a giant: be pulled there, over the edge if there is one near</dd>
       <dt><kbd>Left mouse</kbd> <kbd data-k="f">F</kbd></dt><dd>Your power. Hold as long as you like: nothing happens until you let go. <kbd>Shift</kbd> while you hold, with this or any other charge: far more than you should, and the longer the wilder. <kbd data-k="c">C</kbd>: never mind</dd>
+      <dt><kbd>X</kbd> or middle button</dt><dd>The blade. Tap to draw and cut, tap on for the whole form, in the air too. Hold to crouch over the hilt, look where you want to go, let go: one step through everything in the way. <kbd>Shift</kbd> while you hold: farther than you should. What was cut falls apart when the blade is home</dd>
       <dt><kbd>Tab</kbd></dt><dd>Hold it and lean towards another power, then let go. Or press <kbd>1</kbd> to <kbd>8</kbd></dd>
       <dt>Falling</dt><dd>Look down and hold forward to go head first, hold back to brake, sideways to steer</dd>
       <dt><kbd>R</kbd></dt><dd>Hold time still and aim. Left mouse, when you let go of it, throws a light, <kbd>G</kbd> takes you to it, in flight or where it struck, even on a moving giant. <kbd>Space</kbd> on the way: hurry</dd>
@@ -186,7 +187,7 @@ body::after{content:'';position:fixed;inset:0;z-index:4;background:#dff3ff;opaci
       <label for="calm">Calmer camera <input id="calm" type="checkbox"></label>
       <p style="margin:.8em 0"><button id="speed" class="alt">Check the speed</button></p>
       <textarea id="spout" readonly hidden aria-label="Speed check" style="width:100%;height:64px;box-sizing:border-box;border:0;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--deep);background:var(--ink);white-space:pre"></textarea>
-      <p>A gamepad works too: A jumps, Y rises, B drops, left trigger is the chain, right trigger shifts up, X is your power. Hold down on the pad and lean the right stick to choose the power. Left bumper holds time, X then throws, up on the pad goes there. Left on the pad calls, right gazes.</p>
+      <p>A gamepad works too: A jumps, Y rises, B drops, left trigger is the chain, right trigger shifts up, X is your power, the right shoulder button is the blade. Hold down on the pad and lean the right stick to choose the power. Left bumper holds time, X then throws, up on the pad goes there. Left on the pad calls, right gazes.</p>
       <p>Water: waves, sun glitter and light on the lake bed are adapted from <a href="https://patch.gg/rehan/sierra-water" target="_blank" rel="noopener">Sierra Water by Rehan</a> (MIT). Foam texture by Rehan, unchanged, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
       <p>The sea: dolphins, sardines, crystal jellies, the light nets, the mirror under the surface and the splashes are adapted from <a href="https://github.com/gianfrancobarone/atoll-outer-reef" target="_blank" rel="noopener">Atoll: Outer Reef</a> by Maksymilian Dendura and Gianfranco Barone (MIT), itself a fork of Abyssal Garden by Noniv.</p>
       <p>Trees grown with <a href="https://github.com/dgreenheck/ez-tree" target="_blank" rel="noopener">ez-tree by Daniel Greenheck</a> (MIT). Rock and moss scans from <a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, bark from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). Sharpening after AMD FidelityFX RCAS (MIT). The brush is an anisotropic Kuwahara filter after Kyprianidis and others.</p>

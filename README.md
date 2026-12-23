@@ -18,6 +18,7 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
 | Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
 | Left mouse or F | Your power. Hold as long as you like: nothing happens until you let go. Shift while you hold, with this, E, C or a gathered jump: far more than you should, and the longer the wilder. C: never mind |
+| X or middle mouse | The blade. Tap: draw and cut, tap on for the whole form, in the air too. Hold: crouch over the hilt; let go: one step through everything in front of you. Shift while you hold: farther. Grass, trees, floating rocks, houses and the leaning slabs can be cut; they fall apart when the blade clicks home, and are whole again later |
 | Tab | Hold, lean towards another power, let go. Or press 1 to 8 |
 | Falling | Look down and hold forward: head first. Hold back: brake. Sideways: steer |
 | Q (A on AZERTY) | Gaze at the nearest giant |
