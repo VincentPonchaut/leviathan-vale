@@ -17,11 +17,11 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | E | Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher |
 | C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
 | Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
-| Left mouse or F | Your power |
+| Left mouse or F | Your power. Hold as long as you like: nothing happens until you let go. C while you hold: never mind |
 | Tab | Hold, lean towards another power, let go. Or press 1 to 8 |
 | Falling | Look down and hold forward: head first. Hold back: brake. Sideways: steer |
 | Q (A on AZERTY) | Gaze at the nearest giant |
-| R, then left mouse, then G | Hold time still, throw a light, go to it, in flight or where it struck. Space on the way: hurry |
+| R, then left mouse, then G | Hold time still, throw a light (it leaves when you let go of the button), go to it, in flight or where it struck. Space on the way: hurry |
 | B | Call out. Something may answer |
 | L | Another way of painting the world, thirteen in all |
 | T | Sliders for camera, size and look |
@@ -29,13 +29,15 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 
 ### Powers
 
+All of them gather for as long as you hold the key, and act when you let go. The longer you held, the more you get.
+
 1. **Great Leap**: hold, aim, let go.
-2. **Light Step**: throw a light, press again and you are where it is, even while it flies.
-3. **Falling Star**: up through the clouds, look for a place as long as you like, come down on it.
+2. **Light Step**: hold, aim, let go: a light flies. Hold again (it slows down), let go: you are where it is, even in flight.
+3. **Falling Star**: hold and let go: up through the clouds. Look for a place as long as you like, press and let go: down on it.
 4. **Drawn Way**: hold, and draw a line over the land with the mouse, however far, even on the face of the standing sea. Let go and you are running along it.
-5. **Second Thought**: hold, and go back the way you came.
+5. **Red Thread**: hold, and tie a thread to anything in sight; a dotted line shows how it will throw you. Let go: it hurls you there, and past it. Hold again on the way to tie the next one.
 6. **Held Breath**: the world stops, you do not.
-7. **Rising Wind**: call up a column of wind.
+7. **Rising Wind**: a column of wind.
 8. **Rebound**: for a while, every fall throws you back higher.
 
 *Calmer camera* in the pause menu turns off the flashes of ink, the cuts and most of the shake.
