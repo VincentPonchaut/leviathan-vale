@@ -8,6 +8,7 @@ import { PATHS } from './creatures.js';
 import { ROADS } from './moves.js';
 import { UPDRAFTS } from './player.js';
 
+export const LOOSE = []; // floating stones, drawn with the other sights
 export const NEEDLE = { x: 64, y: 0, z: -402, top: 5560 };
 // The shaft without its road, and the road: a ledge that winds up it, one turn every PT.
 const PT = 196, ROAD = 14, EDGE = 2.4, UND = 30, TAU = Math.PI * 2;
@@ -45,8 +46,7 @@ export async function raise(scene, prog) { const r = rng(5150), add = m => { m.f
   for (let i = 0; i < 400; i++) { const a = -.25 + r() * 1.1, d = 2700 + r() * 760, x = Math.cos(a) * d, z = Math.sin(a) * d; if (L.filter(o => o.e).length > 22) break; if (landW(x, z)[0] < .9) continue; const y = 960 + r() * 620, s = 10 + 26 * r() ** 2; if (clear(x, y, z, s, 26)) put(x, y, z, s, r() * 6.3, { e: 1 }); }
   { const sd = isle.sds, gs = []; for (let k = 0; k < 3; k++) gs.push(await sculpt(sd[k], [-1.25, -1.5, -1.25], [1.25, .2, 1.25], .062)); prog?.(.5);
     L.forEach((o, i) => o.f = i % 3); for (let k = 0; k < 3; k++) { const M = L.filter(o => o.f === k), n = M.length, A = new Float32Array(n * 4), B = new Float32Array(n); M.forEach((o, i) => { A.set([o.x, o.y, o.z, o.s], i * 4); B[i] = o.yaw; const d = new THREE.Object3D(); d.position.set(o.x, o.y, o.z); d.scale.setScalar(o.s); d.rotation.y = o.yaw; d.updateMatrixWorld(); const inv = d.matrixWorld.clone().invert(), w = V(0, 0, 0), f = sd[k]; const S = addSolid({ isle: 1, step: 1, c: V(o.x, o.y - o.s * .5, o.z), rad: o.s * 1.7, sd: p => { w.copy(p).applyMatrix4(inv); return f(w.x, w.y, w.z) * o.s; } }); fixed(S, d, gs[k], o.s); if (o.plant) S.plant = [o.x, o.y, o.z, o.s, o.plant]; });
-      const g = new THREE.InstancedBufferGeometry(); g.setIndex(gs[k].index); for (const a of ['position', 'normal']) g.setAttribute(a, gs[k].attributes[a]); g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 1)); g.instanceCount = n;
-      add(new THREE.Mesh(g, mk({ shadow: true, vert: /* glsl */`in vec4 iA; in float iB; out vec3 vP; out vec3 vN; void main(){ float c=cos(iB),s=sin(iB); mat3 M=mat3(c,0.,-s,0.,1.,0.,s,0.,c); vP=iA.xyz+M*position*iA.w; vN=M*normal; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`, frag: isle.rockF('0.', 'snowOff=1.;') }))); await tick(); } }
+      LOOSE.push(...M.map(o => ['isle' + k, o.x, o.y, o.z, o.s, o.yaw])); await tick(); } }
   // ---- what stands in the white and the red country
   const stand = (S, m, x, z, k, yaw, sink = 0, tilt = 0) => { const y = Math.min(H(x, z), H(x + 60 * k, z), H(x - 60 * k, z), H(x, z + 60 * k), H(x, z - 60 * k)) - sink * k, o = add(new THREE.Mesh(S.g, m)); o.position.set(x, y, z); o.rotation.set(tilt, yaw, 0, 'YXZ'); o.scale.setScalar(k); o.updateMatrixWorld(); const inv = o.matrixWorld.clone().invert(), w = V(0, 0, 0); o.userData.bs = [V(x, y + S.r * .4 * k, z), S.r * k]; const c = V(x, y + S.r * .35 * k, z); const s = addSolid({ c, rad: S.r * 1.05 * k, sd: p => { w.copy(p).applyMatrix4(inv); return S.sd(w.x, w.y, w.z) * k; } }); fixed(s, o, S.g, k); return s; };
   for (const [a, d, k, yaw, sink, tilt] of [[1.18, 3130, 1.55, .4, 24, .04], [1.92, 3210, 2.1, 2.3, 34, -.05], [2.08, 2900, .8, -.7, 10, .10]]) stand(isle.bones, isle.boneM, Math.cos(a) * d, Math.sin(a) * d, k, yaw, sink, tilt);

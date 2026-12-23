@@ -12,19 +12,19 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | Key | Action |
 | --- | --- |
 | W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb, bounding from hold to hold |
-| Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground, on wings, in water. In a jump: a burst. On a wall: longer bounds |
-| Space | Jump, again in the air, hold to glide. Hold on the ground to gather force, for as long as you like, and let go. On a wall: leap up it, and again just as his hands catch to go further each time; holding back, jump off. Running: jump again just as you land, and each skip is faster |
+| Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground, on wings, in water. In a jump: a burst. On a wall, held: he tears up it in wild bounds |
+| Space | Jump, again in the air, hold to open your wings. Hold on the ground to gather force, for as long as you like, and let go. On a wall: leap up it, and again just as his hands catch to go further each time; holding back, jump off. Running: jump again just as you land, and each skip is faster |
 | E | Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher |
 | C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
 | Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
-| Left mouse or F | Your power. Hold as long as you like: nothing happens until you let go. Shift while you hold, with this, E, C or a gathered jump: far more than you should. C: never mind |
+| Left mouse or F | Your power. Hold as long as you like: nothing happens until you let go. Shift while you hold, with this, E, C or a gathered jump: far more than you should, and the longer the wilder. C: never mind |
 | Tab | Hold, lean towards another power, let go. Or press 1 to 8 |
 | Falling | Look down and hold forward: head first. Hold back: brake. Sideways: steer |
 | Q (A on AZERTY) | Gaze at the nearest giant |
 | R, then left mouse, then G | Hold time still, throw a light (it leaves when you let go of the button), go to it, in flight or where it struck. Space on the way: hurry |
 | B | Call out. Something may answer |
 | L | Another way of painting the world, thirteen in all |
-| T | Sliders for camera, size and look |
+| T | Sliders for camera, size, look, running speed, flying speed and weight |
 | J, Esc | Journal, pause menu |
 
 ### Powers
@@ -69,7 +69,7 @@ Then go to http://localhost:8000/.
 - Sea: dolphins, sardines, crystal jellies, the light nets, the mirror under the surface and the splashes are adapted from [Atoll: Outer Reef](https://github.com/gianfrancobarone/atoll-outer-reef) by Maksymilian Dendura and Gianfranco Barone (MIT, see `licenses/atoll-outer-reef.txt`), a fork of [Abyssal Garden](https://github.com/Noniv/abyssal-garden) by Noniv (MIT).
 - Trees: grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT), which also supplied the leaf sprigs.
 - Rock and ground scans: Rock 023 and Ground 037 from [ambientCG](https://ambientcg.com) (CC0). Bark: [Poly Haven](https://polyhaven.com) (CC0). Details in `licenses/materials.txt`.
-- The hero is sculpted for this game from distance fields by a script; coat, scarf and wings are simulated cloth and shaders.
+- The hero is sculpted for this game from distance fields by a script; sash, smoke and coat tails are simulated cloth; wings and afterimages are shaders.
 - Clouds: six shapes sculpted and lit offline by a script of this project (`tex/cloud_*.webp`), drawn by sphere tracing a distance field, an idea taken from Guerrilla's talks on Nubis Cubed (A. Schneider, 2023). No code or data from there.
 - Painted looks: an anisotropic Kuwahara filter written after the papers by Kyprianidis, Kang, Doellner and Semmo (2009, 2010).
 - Falling Star owes its scale and staging to the Nadir spell in [Small Magic](https://patch.gg/) on Patch. It was studied, nothing from it is used here.
