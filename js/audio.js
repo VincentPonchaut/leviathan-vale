@@ -53,9 +53,11 @@ export class Sound {
   bump(k) { this.on(t => { this.drum(t, .25 + .4 * k, 70); this.noise(t, .2, .3 * k, 1800, 200, 'lowpass', .3); }); }
   // the pod talking: a few clicks, a whistle that slides
   whistle(d) { this.on(t => { const g = clamp(26 / (d + 60), .02, .22); for (let i = 0, q = 0; i < 9; i++) { this.noise(t + q, .012, g * .5, 7000, 5200, 'bandpass', .4, 5); q += .10 * .84 ** i; } for (let i = 0; i < 2; i++) { const f = 1900 + Math.random() * 1500; this.tone(f, t + .5 + i * .55, .45, g * .22, 'sine', this.lp, 1.4, f * (Math.random() < .5 ? 1.7 : .62)); } }); }
-  hand() { this.on(t => this.noise(t, .07, .07, 1600 + Math.random() * 700, 500, 'bandpass', .05)); }
   // into a cloud, and out again
   // too much of it, and then all of it at once
+  // hands on rock; and the scale he climbs when he keeps the time
+  hand(k) { this.on(t => { this.noise(t, .05, .30 * k, 2600, 900, 'bandpass', .08, 1.2); this.noise(t + .012, .10, .22 * k, 420, 120, 'lowpass', .1); this.noise(t + .055, .04, .16 * k, 1900, 700, 'bandpass', .05, 1.1); }); }
+  beat(n) { this.on(t => { const f = [293.7, 370, 440, 587.3, 740, 880, 1174.7, 1480, 1760][Math.min(8, n - 1)]; this.tone(f, t, 1.3, .13, 'triangle', this.out, 1.1); this.tone(f * 2, t + .02, .9, .05, 'sine', this.out, 1.3); this.drum(t, .22 + .04 * n, 90); if (n > 4) this.tone(f * 1.5, t + .05, 1.1, .05, 'triangle', this.out, 1.2); }); }
   dread() { this.on(t => { this.tone(55, t, 2.6, .30, 'sawtooth', this.lp, .8, 38); this.tone(58.3, t, 2.6, .22, 'sawtooth', this.lp, .8, 36); this.noise(t, 2.2, .35, 90, 900, 'lowpass', .8, 2); this.tone(932, t + .05, 1.6, .035, 'sawtooth', this.lp, 1.2, 466); }); }
   unleash(k) { this.on(t => { this.noise(t, .05, .9, 9000, 3000, 'highpass', .1); this.tone(110, t + .03, 1.8, .7 + .3 * k, 'sine', this.out, .7, 20); this.tone(46, t + .03, 2.4, .5, 'sawtooth', this.lp, .8, 23); this.noise(t + .03, 2.2, .7, 5200, 60, 'lowpass', .9); this.chord(t + .06, [73.4, 103.8, 146.8, 207.7, 311.1], 2.6, .5 * k, 'sawtooth', 1800); }); }
   cloud(into, k) { this.on(t => { this.noise(t, into ? 1.1 : .8, .10 + .30 * k, into ? 2600 : 500, into ? 260 : 3800, 'lowpass', .25, .6); if (!into) this.chord(t + .05, [587.3, 880, 1174.7], 1.1, .05 + .05 * k); }); }

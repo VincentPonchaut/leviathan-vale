@@ -11,9 +11,9 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 
 | Key | Action |
 | --- | --- |
-| W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb |
-| Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground, on wings, in water. In a jump: a burst. On a wall: climb faster |
-| Space | Jump, again in the air, hold to glide. Hold on the ground to gather force, for as long as you like, and let go. On a wall: lunge up, or jump off |
+| W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb, bounding from hold to hold |
+| Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground, on wings, in water. In a jump: a burst. On a wall: longer bounds |
+| Space | Jump, again in the air, hold to glide. Hold on the ground to gather force, for as long as you like, and let go. On a wall: leap up it, and again just as his hands catch to go further each time; holding back, jump off. Running: jump again just as you land, and each skip is faster |
 | E | Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher |
 | C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
 | Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
