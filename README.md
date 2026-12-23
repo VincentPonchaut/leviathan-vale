@@ -70,7 +70,8 @@ Then go to http://localhost:8000/.
 - Sea: dolphins, sardines, crystal jellies, the light nets, the mirror under the surface and the splashes are adapted from [Atoll: Outer Reef](https://github.com/gianfrancobarone/atoll-outer-reef) by Maksymilian Dendura and Gianfranco Barone (MIT, see `licenses/atoll-outer-reef.txt`), a fork of [Abyssal Garden](https://github.com/Noniv/abyssal-garden) by Noniv (MIT).
 - Trees: grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT), which also supplied the leaf sprigs.
 - Rock and ground scans: Rock 023 and Ground 037 from [ambientCG](https://ambientcg.com) (CC0). Bark: [Poly Haven](https://polyhaven.com) (CC0). Details in `licenses/materials.txt`.
-- The hero is sculpted for this game from distance fields by a script; sash, smoke and coat tails are simulated cloth; wings and afterimages are shaders.
+- The hero is a body of smoke: soft volumes on a skeleton, walked through ray by ray (`js/fog.js`). A simple sculpted body behind it only casts his shadow and feeds the afterimages. The wings are a shader.
+- Holding `Shift` while a power gathers pulls the finished picture and everything that sounds apart (`uTear` in `js/pipeline.js`, `tear` in `js/audio.js`). The option for a calmer camera tones it down.
 - Clouds: six shapes sculpted and lit offline by a script of this project (`tex/cloud_*.webp`), drawn by sphere tracing a distance field, an idea taken from Guerrilla's talks on Nubis Cubed (A. Schneider, 2023). No code or data from there.
 - Painted looks: an anisotropic Kuwahara filter written after the papers by Kyprianidis, Kang, Doellner and Semmo (2009, 2010).
 - Falling Star owes its scale and staging to the Nadir spell in [Small Magic](https://patch.gg/) on Patch. It was studied, nothing from it is used here.
