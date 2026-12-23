@@ -169,7 +169,7 @@ void main(){
     vec2 u2=clamp(vU+du,vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>e){col=scn(u2);ts=t2;}}
   else if(hitL){hp=ro+rd*lk;N=lakeN(hp.xz,lk,-rd.y,cr);{vec3 tl;sf=spl(hp,hp.xz,tl);N=normalize(N+tl);}vec2 u2=clamp(vU+N.xz*(.02+.4/(lk+10.)),vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>lk){col=scn(u2);ts=t2;}}
   bool isSky=ts>9e4;
-  if(isSky){col=skyB(rd);float s=dot(rd,uSun);col+=(1.-uNight)*(uSkyC7*vec3(11.,11.,11.)*smoothstep(.99925,.99955,s)+uSkyC7*vec3(1.2,1.15,1.1)*(.45*pow(sat(s),420.)+.22*pow(sat(s),60.)));if(uNight>0.)col=mix(col,darkSky(rd,nightSky(rd)),uNight);if(rd.y<0.)col=airCol(rd);}
+  if(isSky){col=skyB(rd);float s=dot(rd,uSun);col+=(1.-uNight)*(uSkyC7*vec3(11.,11.,11.)*smoothstep(.99925,.99955,s)+uSkyC7*vec3(1.2,1.15,1.1)*(.45*pow(sat(s),420.)+.22*pow(sat(s),60.)));if(uNight>0.)col=mix(col,darkSky(rd,nightSky(rd)),uNight);if(rd.y<0.)col=airCol(rd);if(uSpc>0.){vec3 r2=normalize(vec3(rd.x,abs(rd.y)+.03,rd.z)),st=darkSky(r2,nightSky(r2))*1.25,lb=mix(airCol(rd)*1.05,vec3(.020,.075,.20),smoothstep(-.01,.13,rd.y));float s2=dot(rd,uSun);vec3 sp=mix(lb,st,smoothstep(.02,.30,rd.y))+vec3(26.,23.,18.)*smoothstep(.99905,.99955,s2)+vec3(1.6,1.35,1.)*pow(sat(s2),900.)+vec3(.30,.24,.20)*pow(sat(s2),40.);col=mix(col,sp,uSpc);}}
   if(cs){ // camera inside the sea: water first, then maybe out through the wall or the surface
     float top=rd.y>1e-5?(SEA-ro.y)/rd.y:1e6;float wl=a>0.&&a<1e5?a:1e6;float x=min(top,wl);
     if(x<ts){vec3 q=ro+rd*x;float c2;bool isTop=top<wl;vec3 n=isTop?seaN(q.xz,x,abs(rd.y),c2):-wallN(q,x,fall);if(!isTop){n=-n;}

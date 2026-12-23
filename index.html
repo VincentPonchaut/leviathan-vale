@@ -149,6 +149,7 @@ label{display:flex;justify-content:space-between;align-items:center;gap:20px;min
 select,input[type=range]{width:180px;font:16px Figtree,system-ui,sans-serif;accent-color:var(--coral)}select{height:44px;border-radius:10px;border:0;padding:0 12px;background:var(--ink);color:var(--deep)}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
 #world{margin:0 0 34px;display:grid;gap:12px;justify-items:start}#chart{width:min(100%,560px);height:auto;aspect-ratio:1;border-radius:18px;display:block}#world figcaption{max-width:52ch;font-size:15px;line-height:1.5;opacity:.85}
+body::after{content:'';position:fixed;inset:0;z-index:4;background:#dff3ff;opacity:0;pointer-events:none;transition:opacity .5s}body.veil::after{opacity:1;transition:none}
 #list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 40px;max-width:1200px}
 #list li{display:grid;gap:3px;justify-items:start;align-content:start;opacity:.55}#list li.ok{opacity:1}
 #list b{font:400 24px/1.15 Marcellus,Georgia,serif}#list li:not(.ok) b{font:400 16px/1.4 Figtree,system-ui,sans-serif}

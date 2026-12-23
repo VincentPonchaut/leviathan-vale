@@ -7,7 +7,7 @@ import { R, SEA, LAKE, DOM, CELL, N, HS, G, mk, V, clamp, lerp, rng, gn, fbm, ss
 import { heightOf, landW, H, HN, stampShade, loopDist, forestAt, ISLANDS, TREE, GREAT, MOUNTS, START, CAVE, POOLS, EAVES, solids, nrm, CITY, THRONE } from './world.js';
 
 // ---- card-built plants. aT = (u, v, leaf 0/1, random)
-class Builder { constructor() { this.p = []; this.n = []; this.t = []; this.i = []; }
+export class Builder { constructor() { this.p = []; this.n = []; this.t = []; this.i = []; }
   card(c, nn, s, roll, rnd) { const k = this.p.length / 3, n = nn.clone().normalize(), u = Math.abs(n.y) > .9 ? V(1, 0, 0) : V(0, 1, 0); const x = u.cross(n).normalize().applyAxisAngle(n, roll), y = n.clone().cross(x); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { this.p.push(c.x + (x.x * a + y.x * b) * s, c.y + (x.y * a + y.y * b) * s, c.z + (x.z * a + y.z * b) * s); this.n.push(this.sn.x, this.sn.y, this.sn.z); this.t.push(a * .5 + .5, b * .5 + .5, this.ao, rnd); } this.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   tube(pts, sides) { const base = this.p.length / 3; pts.forEach(([x, y, z, r], j) => { for (let i = 0; i <= sides; i++) { const a = i / sides * 6.2832; this.p.push(x + Math.cos(a) * r, y, z + Math.sin(a) * r); this.n.push(Math.cos(a), .1, Math.sin(a)); this.t.push(i / sides, j, -1, 0); } }); const w = sides + 1; for (let j = 0; j < pts.length - 1; j++) for (let i = 0; i < sides; i++) { const a = base + j * w + i; this.i.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); } }
   blob(c, r, count, size, rnd, center, flat = 0) { for (let i = 0; i < count; i++) { const y = 1 - (i + .5) / count * (1.55), a = i * 2.39996 + rnd() * .5, q = Math.sqrt(Math.max(0, 1 - y * y)); const d = V(Math.cos(a) * q, y, Math.sin(a) * q), k = .74 + rnd() * .3; const pos = V(c.x + d.x * r.x * k, c.y + d.y * r.y * k, c.z + d.z * r.z * k); this.sn = d.clone().multiplyScalar(.75).add(pos.clone().sub(center).normalize().multiplyScalar(.45)).add(V(0, .18, 0)).normalize(); this.ao = clamp(.42 + .58 * (d.y * .5 + .5) * k, .25, 1); const n = d.clone().add(V(rnd() - .5, rnd() - .5 + flat, rnd() - .5).multiplyScalar(1.1)); this.card(pos, n, size * (.8 + rnd() * .5), rnd() * 6.28, rnd()); } }
@@ -29,7 +29,7 @@ vec3 leafCol(float ty,float tint,float tn){ vec3 a,b,c; // shade, body, light
   else if(ty>9.5){a=vec3(.17,.028,.012);b=vec3(.46,.090,.022);c=vec3(.78,.28,.05);}else if(ty>8.5){a=vec3(.045,.085,.095);b=vec3(.34,.42,.50);c=vec3(.88,.93,1.);}else if(ty>7.5){a=vec3(.004,.022,.018);b=vec3(.012,.062,.034);c=vec3(.055,.150,.052);}
   else{a=vec3(.23,.012,.085);b=vec3(.56,.035,.120);c=vec3(.90,.17,.22);}
   float k=tn+(tint-.5)*.34; if(uSB.y>.5){vec3 g=mix(a*.9+b*.1,b,smoothstep(.15,.70,k));g=mix(g,c,smoothstep(.55,1.05,k)*.8);float l=dot(g,vec3(.3,.59,.11));return mix(vec3(l),g,.74)*vec3(.92,.80,.78);} float w=mix(.16,.03,uSB.x);return mix(mix(a,b,smoothstep(.39-w,.39+w,k)),c,smoothstep(.75-w,.75+w,k)); }`;
-const TREEF = LEAFCOL + /* glsl */`in vec3 vP; in vec3 vN; in vec4 vT; in vec2 vK;
+export const TREEF = LEAFCOL + /* glsl */`in vec3 vP; in vec3 vN; in vec4 vT; in vec2 vK;
 #ifndef NEARF
 #define NEARF 1.5
 #endif
@@ -38,7 +38,7 @@ void main(){ vec3 n=normalize(vN); float d=distance(vP,uCam); vec3 al; float ao=
   if(vT.z>=0.){ if(t.a<mix(.45,.16,sat(d/300.))||d<NEARF*(.45+.75*ign(gl_FragCoord.xy)))discard; al=leafCol(vK.y,vK.x,t.g*mix(.24,.62,uSB.y)+vT.z*mix(.66,.34,uSB.y)+(vT.w-.5)*.20); if(uSB.y>.5){ al*=mix(.30+1.25*t.g,.92,.75*smoothstep(90.,500.,d)); n=normalize(n+bump(n,vP,t.g*.05,1.)*.0+vec3(t.g-.5,0.,.5-t.g)*.5+(h31(floor(vT.w*991.))-.5)*.35); } ao=mix(vT.z,.35+.65*vT.z,uSB.y); tr=mix(.45,.8,uSB.y); eW=.26*smoothstep(50.,6.,d); }
   else{ float b=textureLod(uNoise,vec2(vT.x*2.,vP.y*.35),0.).b; al=mix(vec3(.075,.045,.050),vec3(.25,.165,.115),smoothstep(.46,.50,b)); if(d<40.){ float hg=0.; vec3 tp=vec3(vP.x,vP.y*.35,vP.z); al=grain(al,tp,vec3(n.x,0.,n.z),d,1.2,hg); float rg=1.-abs(texture(uNoise,vec2(vT.x*9.,vP.y*.09)).r*2.-1.); al*=mix(1.,.55+.7*rg,exp(-d/18.)); n=bump(n,vP,hg+rg*.05*exp(-d/12.),1.); } ao=.7; eW=.7*smoothstep(160.,30.,d); }
   o=vec4(shade(al,n,vP,ao,.30*step(0.,vT.z),tr,0.,8.),1.); }`;
-const TREES = /* glsl */`in vec4 vT; void main(){ if(vT.z>=0.&&leafT(vT.xy).a<.35)discard; o=vec4(1.); }`;
+export const TREES = /* glsl */`in vec4 vT; void main(){ if(vT.z>=0.&&leafT(vT.xy).a<.35)discard; o=vec4(1.); }`;
 
 const LODV = /* glsl */`uniform vec4 uLod; float ldist(vec3 c,float s,float sh){return distance(c+vec3(0.,s*.5,0.),uCam)*(abs(sh-3.)<.5?18.:9.)/(s+1.);} float wA(float d){return 1.-smoothstep(uLod.x*.78,uLod.x,d);} float wB(float d){return 1.-smoothstep(uLod.y*.78,uLod.y,d);}`;
 const LEAFLIT = LEAFCOL + /* glsl */`vec3 leafAl(float ty,float tint,float tn,float ao,vec3 hue){return leafCol(ty,tint,tn*.60+ao*.38)*(.42+1.05*tn)*mix(vec3(1.),hue,.30);}`;

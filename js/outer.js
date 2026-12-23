@@ -48,7 +48,7 @@ float land1(int K,vec2 q,float R,vec4 cb,out float e){float s=cb.y;vec2 w;e=inl(
   else if(K==6){y=30.+430.*s5(0.,.9,u)*(.62+.85*fb(q/690.+s,5));y=max(terr(y,43.,.86),6.);sl=mix(.12,.012,cc);}
   else if(K==7){float b=e>0.?11.+26.*fb(q/200.+s,3):-16.-1070.*s5(-.12,-.42,e);y=b;vec2 g=q/318.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ivec2 c=ivec2(floor(g))+ivec2(i,j);float h1=hf(c+ivec2(int(s)*7,3)),h2=hf(c+ivec2(9,int(s)*5+40)),h3=hf(c+ivec2(77,int(s)));if(h3<.16)continue;vec2 o=(vec2(c)+.5+(vec2(h1,h2)-.5)*.66)*318.;vec2 w3;float e3=inl(o,R*1.12,s,w3);if(e3<.02)continue;float r1=mix(44.,112.,h3*h3)*(.75+.5*s5(0.,.5,e3)),H1=(130.+640.*h1*h2+190.*h1)*(.6+.6*s5(0.,.4,e3));vec2 dv=q-o;float d=length(dv)+r1*.24*fb(dv/(r1*.8)+h1*50.,4)+5.*abs(g2(vec2(atan(dv.y,dv.x)*5.,h1*9.)));y=max(y,mix(b,H1*(1.-.20*sq(d/r1))+9.*fb(q/34.,3),s5(r1*1.24,r1*.90,d)));}sl=.03;e=max(e,s5(12.,40.,y)*.3);}
   else if(K==8){float l=length(w)/R,an=atan(q.y,q.x)-cb.x;an-=6.2831853*round(an/6.2831853);float gap=exp(-sq(an/.13));y=-70.+(1050.*exp(-sq((l-.62)/.105))*(.72+.65*fb(q/540.+s,5))+110.*s5(.50,.60,l))*(1.-gap)+190.*s5(.72,.80,l)*(1.-gap)*(1.-s5(.8,1.05,l));y=max(y,-90.+950.*exp(-sq(l/.050))*(1.+.5*fb(q/90.,4)));sl=.012;}
-  else {y=26.+640.*pow(u,1.15)*(.86+.30*fb(q/900.+s,3));y=terr(y,58.,.97);sl=.010;}
+  else {y=26.+430.*pow(u,1.12)*(.86+.30*fb(q/900.+s,3));y=terr(y,52.,.97);sl=.010;}
   y+=(3.2*fb(q/58.,3)+.8*g2(q/13.))*(K==4||K==9?.25:1.);
   if(e<0.)return -14.-1076.*s5(0.,-.36,e);float bch=e*R*.17;return mix(min(y,1.5+bch),y,s5(0.,sl,e));}
 float outH(vec2 p,out int kd,out float em){p-=TW*round(p/TW);em=-9.;kd=-1;float sb=-1090.+60.*(sin(p.x*6.2831853*5./TW)*sin(p.y*6.2831853*7./TW)+1.),h=sb;
