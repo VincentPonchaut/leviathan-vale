@@ -13,14 +13,16 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | --- | --- |
 | W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb |
 | Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground, on wings, in water. In a jump: a burst. On a wall: climb faster |
-| Space | Tap: jump, again in the air, hold in the air to glide. Hold on the ground, then let go: thrown into the sky. Let go just as it peaks for more. On a wall: lunge up, or jump off |
-| E or left mouse | Your power |
+| Space | Jump, again in the air, hold to glide. Hold on the ground to gather force, for as long as you like, and let go. On a wall: lunge up, or jump off |
+| E | Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher |
+| C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
+| Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
+| Left mouse or F | Your power |
 | Tab | Hold, lean towards another power, let go. Or press 1 to 8 |
-| C | High up: fall like a comet, steer with the view. Space as you land throws you back up, Space before you land pulls out into a glide. Running: slide. On a wall: let go. In water: down |
 | Falling | Look down and hold forward: head first. Hold back: brake. Sideways: steer |
-| Right mouse | Gaze at the nearest giant |
-| R, then left mouse, then G | Hold time still, throw a light, go to it, in flight or where it struck |
-| F | Call out. Something may answer |
+| Q (A on AZERTY) | Gaze at the nearest giant |
+| R, then left mouse, then G | Hold time still, throw a light, go to it, in flight or where it struck. Space on the way: hurry |
+| B | Call out. Something may answer |
 | L | Another way of painting the world, thirteen in all |
 | T | Sliders for camera, size and look |
 | J, Esc | Journal, pause menu |
@@ -29,9 +31,9 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 
 1. **Great Leap**: hold, aim, let go.
 2. **Light Step**: throw a light, press again and you are where it is, even while it flies.
-3. **Falling Star**: up through the clouds, choose a place, come down on it.
-4. **Red Thread**: catch hold of anything in sight and be thrown past it.
-5. **Gale Line**: one straight line, there before the wind is.
+3. **Falling Star**: up through the clouds, look for a place as long as you like, come down on it.
+4. **Drawn Way**: hold, and draw a line over the land with the mouse, however far, even on the face of the standing sea. Let go and you are running along it.
+5. **Second Thought**: hold, and go back the way you came.
 6. **Held Breath**: the world stops, you do not.
 7. **Rising Wind**: call up a column of wind.
 8. **Rebound**: for a while, every fall throws you back higher.

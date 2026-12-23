@@ -88,7 +88,7 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
   <div id="mark"><div><kbd>G</kbd><span></span></div></div>
   <div id="ret" aria-hidden="true"><svg viewBox="0 0 92 92"><g class="arc"><path d="M46 12a34 34 0 0 1 24 10M80 46a34 34 0 0 1-10 24M46 80a34 34 0 0 1-24-10M12 46a34 34 0 0 1 10-24"/><path d="M46 4v9M88 46h-9M46 88v-9M4 46h9"/></g><path class="lid" d="M22 46q24-22 48 0q-24 22-48 0z"/><circle class="dot" cx="46" cy="46" r="2.6"/></svg><span></span></div>
   <div id="gauge" aria-hidden="true"><em>sea level</em><div id="me"><div id="alt"></div></div></div>
-  <div id="pow"><div></div><kbd data-k="e">E</kbd><b></b></div>
+  <div id="pow"><div></div><kbd data-k="f">F</kbd><b></b></div>
   <div id="hint"></div>
 </div>
 <style>
@@ -115,7 +115,7 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
 #pads button{position:fixed;text-shadow:0 1px 6px rgba(3,34,54,.8);width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:14px;background:rgba(6,48,74,.42);color:#fff;border:2px solid rgba(255,255,255,.6);touch-action:none}
 #pads button.on,#pads button.hold{background:var(--coral)}
 #pads [data-t=jump]{right:22px;bottom:26px;width:84px;height:84px}#pads [data-t=leap]{right:118px;bottom:26px}#pads [data-t=sprint]{right:104px;bottom:104px}#pads [data-t=gaze]{right:26px;bottom:124px}
-#pads [data-t=dive]{right:196px;bottom:26px;width:56px;height:56px}#pads [data-t=call]{right:26px;bottom:200px;width:56px;height:56px}#pads [data-t=menu]{left:16px;top:16px;width:58px;height:44px;border-radius:22px}
+#pads [data-t=dive]{right:196px;bottom:26px;width:56px;height:56px}#pads [data-t=rise]{right:196px;bottom:96px;width:56px;height:56px}#pads [data-t=chain]{right:266px;bottom:26px;width:56px;height:56px;font-size:13px}#pads [data-t=call]{right:26px;bottom:200px;width:56px;height:56px}#pads [data-t=menu]{left:16px;top:16px;width:58px;height:44px;border-radius:22px}
 #pads [data-t=pw]{right:118px;bottom:264px;width:58px;height:44px;border-radius:22px;font-size:12px}#pads [data-t=aim]{right:104px;bottom:182px;width:58px;height:58px;font-size:12px;line-height:1.1}#pads [data-t=go]{right:180px;bottom:104px;background:#e2622a;display:none}.marked #pads [data-t=go]{display:block}
 #stick{position:fixed;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.5);pointer-events:none}
 #nub{position:absolute;left:31px;top:31px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.75)}
@@ -123,7 +123,7 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
 </style>
 <div id="stick"><div id="nub"></div></div>
 <div id="pads">
-  <button data-t="jump">Jump</button><button data-t="leap">Power</button><button data-t="pw">Choose</button><button data-t="sprint">Fast</button><button data-t="gaze">Gaze</button><button data-t="dive">Down</button><button data-t="call">Call</button><button data-t="aim">Hold time</button><button data-t="go">Go</button><button data-t="menu">Menu</button>
+  <button data-t="jump">Jump</button><button data-t="leap">Power</button><button data-t="pw">Choose</button><button data-t="sprint">Fast</button><button data-t="gaze">Gaze</button><button data-t="rise">Up</button><button data-t="dive">Down</button><button data-t="chain">Chain</button><button data-t="call">Call</button><button data-t="aim">Hold time</button><button data-t="go">Go</button><button data-t="menu">Menu</button>
 </div>
 
 <style>
@@ -148,14 +148,16 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
     <dl>
       <dt><kbd data-k="w">W</kbd><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd></dt><dd>Move. Into a cliff, a trunk or a giant: climb. <kbd>Shift</kbd> climbs faster, <kbd>Space</kbd> lunges up, or jumps off if you hold nothing or back</dd>
       <dt><kbd>Shift</kbd></dt><dd>Each tap is one gear faster, five in all, for as long as you keep moving. The same on the ground, on wings and in the water. In a jump: a burst</dd>
-      <dt><kbd>Space</kbd></dt><dd>Jump, jump again in the air, hold to glide. Hold it on the ground to gather force, let go to be thrown into the sky. Let go just as it peaks for more</dd>
-      <dt><kbd data-k="e">E</kbd> <kbd>Left mouse</kbd></dt><dd>Your power</dd>
+      <dt><kbd>Space</kbd></dt><dd>Jump, jump again in the air, hold to glide. Hold it on the ground to gather force, for as long as you like, and let go</dd>
+      <dt><kbd data-k="e">E</kbd></dt><dd>Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher</dd>
+      <dt><kbd data-k="c">C</kbd></dt><dd>Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down</dd>
+      <dt><kbd>Right mouse</kbd> <kbd data-k="v">V</kbd></dt><dd>The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island, a giant: be pulled there, over the edge if there is one near</dd>
+      <dt><kbd>Left mouse</kbd> <kbd data-k="f">F</kbd></dt><dd>Your power</dd>
       <dt><kbd>Tab</kbd></dt><dd>Hold it and lean towards another power, then let go. Or press <kbd>1</kbd> to <kbd>8</kbd></dd>
       <dt>Falling</dt><dd>Look down and hold forward to go head first, hold back to brake, sideways to steer</dd>
-      <dt><kbd data-k="c">C</kbd></dt><dd>High up: fall like a comet. Space on landing throws you back up, Space before landing pulls out into a glide. On the ground while running: slide. On a wall: let go. In water: down</dd>
-      <dt><kbd>R</kbd></dt><dd>Hold time still and aim. Left mouse throws a light, <kbd>G</kbd> takes you to it, in flight or where it struck, even on a moving giant</dd>
-      <dt><kbd>Right mouse</kbd> <kbd data-k="q">Q</kbd></dt><dd>Hold to gaze at the nearest giant. Every one of them can be landed on</dd>
-      <dt><kbd data-k="f">F</kbd></dt><dd>Call out, and see where you have not been</dd>
+      <dt><kbd>R</kbd></dt><dd>Hold time still and aim. Left mouse throws a light, <kbd>G</kbd> takes you to it, in flight or where it struck, even on a moving giant. <kbd>Space</kbd> on the way: hurry</dd>
+      <dt><kbd data-k="q">Q</kbd></dt><dd>Hold to gaze at the nearest giant. Every one of them can be landed on</dd>
+      <dt><kbd data-k="b">B</kbd></dt><dd>Call out, and see where you have not been</dd>
       <dt><kbd>L</kbd></dt><dd>Another way of painting the world, thirteen in all</dd>
       <dt><kbd>Mouse wheel</kbd> <kbd>T</kbd></dt><dd>Camera distance. Sliders for camera, hero size, haze and colour</dd>
       <dt><kbd data-k="j">J</kbd> <kbd>Esc</kbd></dt><dd>Journal, this menu</dd>
@@ -170,7 +172,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
       <label for="calm">Calmer camera <input id="calm" type="checkbox"></label>
       <p style="margin:.8em 0"><button id="speed" class="alt">Check the speed</button></p>
       <textarea id="spout" readonly hidden aria-label="Speed check" style="width:100%;height:64px;box-sizing:border-box;border:0;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--deep);background:var(--ink);white-space:pre"></textarea>
-      <p>A gamepad works too: left trigger gazes, right trigger shifts up, A jumps, X is your power, Y calls. Hold down on the pad and lean the right stick to choose the power. Left bumper holds time, X then throws, up on the pad goes there.</p>
+      <p>A gamepad works too: A jumps, Y rises, B drops, left trigger is the chain, right trigger shifts up, X is your power. Hold down on the pad and lean the right stick to choose the power. Left bumper holds time, X then throws, up on the pad goes there. Left on the pad calls, right gazes.</p>
       <p>Water: waves, sun glitter and light on the lake bed are adapted from <a href="https://patch.gg/rehan/sierra-water" target="_blank" rel="noopener">Sierra Water by Rehan</a> (MIT). Foam texture by Rehan, unchanged, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
       <p>The sea: dolphins, sardines, crystal jellies, the light nets, the mirror under the surface and the splashes are adapted from <a href="https://github.com/gianfrancobarone/atoll-outer-reef" target="_blank" rel="noopener">Atoll: Outer Reef</a> by Maksymilian Dendura and Gianfranco Barone (MIT), itself a fork of Abyssal Garden by Noniv.</p>
       <p>Trees grown with <a href="https://github.com/dgreenheck/ez-tree" target="_blank" rel="noopener">ez-tree by Daniel Greenheck</a> (MIT). Rock and moss scans from <a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, bark from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). Sharpening after AMD FidelityFX RCAS (MIT). The brush is an anisotropic Kuwahara filter after Kyprianidis and others.</p>
