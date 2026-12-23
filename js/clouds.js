@@ -69,7 +69,7 @@ void main(){ vec3 rd=normalize(vP-uCam),o0=loc(uCam),d=dirL(rd);float W=vA.w,ta,
     vec3 sh=mix(uCloD,uCloS,smoothstep(.05,.85,amb*.8+.20*n.y+.15*nl+.10));vec3 c=mix(sh,uCloM,smoothstep(.06,.36,sun));c=mix(c,uCloL,smoothstep(.36,1.02,sun));c*=mix(vec3(.46,.60,.82),vec3(1.),smoothstep(.12,.88,amb+.20*nl));{float bk=smoothstep(.05,.85,dot(rd,uSun));c*=mix(vec3(1.),vec3(.56,.66,.80),bk*(1.-.7*v.g*(1.-A)));c+=uCloL*(.85*pow(sat(dot(rd,uSun)),5.)*(.10+v.g)*pow(1.-A,2.)*smoothstep(.75,.1,abs(dot(n,rd))));}
     C+=c*a*(1.-A);D+=t*a*(1.-A);A+=a*(1.-A);if(A>.985)break;t+=st*(1.+.35*float(i)*.3);if(t>tb)break;}
   }
-  if(A<.003)discard;D=D/A*W;C/=A;
+  if(A<.003)discard;D=D/A*W;C/=A;if(kcn>0&&uCloA<.5){float rm,k=kcAir(rd*D,rm);if(k<.004)discard;A*=k;C+=uCloL*rm*.45;}
   // air between here and there: far clouds keep their weight but sink into the blue
   {float tau=airTau(uCam.y,rd.y,D)*uCloF;vec3 T=exp(-tau*vec3(.60,.86,1.10));C=C*T+airCol(vec3(rd.x,max(rd.y,.0),rd.z))*(1.-T);}
   A=smoothstep(0.,.92,A)*vA.w/vA.w;A*=smoothstep(0.,1.,vB.x>0.?1.:0.);o=vec4(min(C,vec3(12.))*A,A);oD=vec4(D*A,0.,0.,A); }`;

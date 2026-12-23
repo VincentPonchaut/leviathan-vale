@@ -81,10 +81,16 @@ export const ext = { C: null, W: null };
 const bic = (M, u, v, wrap) => { const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, f2 = f * f, f3 = f2 * f, g2 = g * g, g3 = g2 * g, k1 = 1 - f, m1 = 1 - g, a = k1 * k1 * k1, b = 4 - 6 * f2 + 3 * f3, c = 1 + 3 * f + 3 * f2 - 3 * f3, m = N - 1, x0 = i - 1 & m, x1 = i & m, x2 = i + 1 & m, x3 = i + 2 & m, row = q => { const o = (q & m) * N; return a * M[o + x0] + b * M[o + x1] + c * M[o + x2] + f3 * M[o + x3]; }; return (m1 * m1 * m1 * row(j - 1) + (4 - 6 * g2 + 3 * g3) * row(j) + (1 + 3 * g + 3 * g2 - 3 * g3) * row(j + 1) + g3 * row(j + 2)) / 36; };
 const HO = (x, z) => { const W = ext.W, T = ext.C.dom; let h; if (W) { const a = x - W.cx, b = z - W.cz, q = (a - T * Math.round(a / T)) / W.cell + N / 2, w = (b - T * Math.round(b / T)) / W.cell + N / 2; if (q > 2 && w > 2 && q < N - 4 && w < N - 4) h = bic(W.HM, q, w); } if (h === undefined) h = bic(ext.C.HM, x / ext.C.cell + N / 2, z / ext.C.cell + N / 2); if (h < LAKE + .5) return h; const m = ss(LAKE + .5, LAKE + 6, h); return h + m * ((det(x / 46, z / 46) - .5) * 1.9 + (det(x / 17.3 + .37, z / 17.3 + .37) - .5) * .7); };
 export const heightOf = (L, x, z) => { const h = bic(L.HM, (x - L.cx) / L.cell + N / 2, (z - L.cz) / L.cell + N / 2); if (h < LAKE + .5) return h; return h + (det(x / 46, z / 46) - .5) * 1.9 + (det(x / 17.3 + .37, z / 17.3 + .37) - .5) * .7; };
-export const H = (x, z) => { if (ext.C && x * x + z * z > 1.369e7) return HO(x, z); const u = clamp((x + DOM / 2) / CELL, 1, N - 3), v = clamp((z + DOM / 2) / CELL, 1, N - 3), i = u | 0, j = v | 0, f = u - i, g = v - j, f2 = f * f, f3 = f2 * f, g2 = g * g, g3 = g2 * g, k1 = 1 - f, m1 = 1 - g;
+const H0 = (x, z) => { if (ext.C && x * x + z * z > 1.369e7) return HO(x, z); const u = clamp((x + DOM / 2) / CELL, 1, N - 3), v = clamp((z + DOM / 2) / CELL, 1, N - 3), i = u | 0, j = v | 0, f = u - i, g = v - j, f2 = f * f, f3 = f2 * f, g2 = g * g, g3 = g2 * g, k1 = 1 - f, m1 = 1 - g;
   const a = k1 * k1 * k1, b = 4 - 6 * f2 + 3 * f3, c = 1 + 3 * f + 3 * f2 - 3 * f3, d = f3; const row = o => a * HM[o - 1] + b * HM[o] + c * HM[o + 1] + d * HM[o + 2]; const o = j * N + i;
   const h = (m1 * m1 * m1 * row(o - N) + (4 - 6 * g2 + 3 * g3) * row(o) + (1 + 3 * g + 3 * g2 - 3 * g3) * row(o + N) + g3 * row(o + 2 * N)) / 36; if (h < LAKE + .5) return h;
   const m = ss(LAKE + .5, LAKE + 6, h) * ss(300, 380, Math.hypot(x - POOLS.x, z - POOLS.z)) * ss(26, 70, Math.hypot(x - 1462, z + 447)); return m > 0 ? h + m * ((det(x / 46, z / 46) - .5) * 1.9 + (det(x / 17.3 + .37, z / 17.3 + .37) - .5) * .7) : h; };
+// the cuts, exactly as the shaders see them (cuts.js keeps the list)
+export const wounds = { L: [], n: 0, deep: 0 };
+const jag = (s, W, e) => 1 + .26 * Math.sin(s * 1.7 / W + e) + .13 * Math.sin(s * 4.3 / W + e * 2.7);
+export const kcGap = (c, s) => { const L = c.L, W = c.W; if (s < 0 || s >= L || W <= 0) return 0; const o = ss(0, 1, (c.fo - s) / (30 + W * 9)) * (1 - c.cl); return o <= 0 ? 0 : W * o * clamp((s - .4) / (.5 + W * 17), 0, 1) * Math.sqrt(1 - s / L) * jag(s, W, c.e); };
+const gash = (x, z, h) => { let dp = 0; for (const c of wounds.L) { if (c.A <= 0 || c.nh < .3) continue; const { O, D, X, N } = c, a = x - O.x, b = h - O.y, d = z - O.z, s = a * D.x + b * D.y + d * D.z; if (s < 0 || s > c.L) continue; const u = (a * X.x + b * X.y + d * X.z) / (c.w0 + (c.w1 - c.w0) * s / c.L); if (Math.abs(u) >= 1) continue; const g = kcGap(c, s); if (g < .01) continue; const e = Math.abs(a * N.x + b * N.y + d * N.z) / c.nh / g; if (e < 1) dp = Math.max(dp, c.A * g / c.W * Math.min(1, (1 - e) * 1.6) * (1 - u * u * u * u)); } return h - dp; };
+export const H = (x, z) => wounds.n ? gash(x, z, H0(x, z)) : H0(x, z);
 export const HN = (x, z, out, e = .8) => out.set(H(x - e, z) - H(x + e, z), 2 * e, H(x, z - e) - H(x, z + e)).normalize();
 export const nrm = new Uint8Array(N * N * 4);
 
@@ -173,28 +179,28 @@ class Quad { constructor(HM, dom, pad = 8) { this.dom = dom; this.cx = this.cz =
     if (typeof pad === 'object') { [mn, mx] = pad; } else for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) { let a = 1e9, b = -1e9; for (let y = j * c; y <= Math.min(N - 1, (j + 1) * c); y += 2) for (let x = i * c; x <= Math.min(N - 1, (i + 1) * c); x += 2) { const h = HM[y * N + x]; if (h < a) a = h; if (h > b) b = h; } mn[j * L + i] = a - pad; mx[j * L + i] = b + pad; }
     this.lv.push([L, mn, mx]); for (let l = L / 2; l >= 1; l /= 2) { const [pl, pn, px] = this.lv[this.lv.length - 1], n = new Float32Array(l * l), x = new Float32Array(l * l); for (let j = 0; j < l; j++) for (let i = 0; i < l; i++) { const q = [j * 2 * pl + i * 2, j * 2 * pl + i * 2 + 1, (j * 2 + 1) * pl + i * 2, (j * 2 + 1) * pl + i * 2 + 1]; n[j * l + i] = Math.min(...q.map(k => pn[k])); x[j * l + i] = Math.max(...q.map(k => px[k])); } this.lv.push([l, n, x]); } }
   // cut(x, z, s): 0 draw, 1 leave out, 2 look closer
-  select(cam, fr, out, rg, cut, n = 0, ox = 0, oz = 0) { const box = this.box ||= new THREE.Box3(), F = FINE, D = this.dom, X = this.cx + ox - D / 2, Z = this.cz + oz - D / 2; const go = (lv, i, j) => { const sub = lv < F ? F - lv : 0, q = this.lv[Math.max(0, lv - F)], L = q[0] << sub, mn = q[1], mx = q[2], s = D / L, x = i * s + X, z = j * s + Z, k = (j >> sub) * q[0] + (i >> sub); box.min.set(x, mn[k], z); box.max.set(x + s, mx[k], z + s); if (fr && !fr.intersectsBox(box)) return; const d = box.distanceToPoint(cam); if (d > FARV) return; const c = cut ? cut(x, z, s) : 0; if (c === 1) return;
+  select(cam, fr, out, rg, cut, n = 0, ox = 0, oz = 0) { const box = this.box ||= new THREE.Box3(), F = FINE, D = this.dom, X = this.cx + ox - D / 2, Z = this.cz + oz - D / 2; const go = (lv, i, j) => { const sub = lv < F ? F - lv : 0, q = this.lv[Math.max(0, lv - F)], L = q[0] << sub, mn = q[1], mx = q[2], s = D / L, x = i * s + X, z = j * s + Z, k = (j >> sub) * q[0] + (i >> sub); box.min.set(x, mn[k] - wounds.deep, z); box.max.set(x + s, mx[k], z + s); if (fr && !fr.intersectsBox(box)) return; const d = box.distanceToPoint(cam); if (d > FARV) return; const c = cut ? cut(x, z, s) : 0; if (c === 1) return;
       if (lv > 0 && (d < rg[lv - 1] || c === 2)) { go(lv - 1, i * 2, j * 2); go(lv - 1, i * 2 + 1, j * 2); go(lv - 1, i * 2, j * 2 + 1); go(lv - 1, i * 2 + 1, j * 2 + 1); } else if (n < 1900) { out[n * 4] = x; out[n * 4 + 1] = z; out[n * 4 + 2] = s; out[n * 4 + 3] = rg[lv]; n++; } }; go(this.lv.length - 1 + F, 0, 0); return n; } }
 const FARV = 9200, inV = (x, z, s) => Math.max(Math.abs(x), Math.abs(x + s)) ** 2 + Math.max(Math.abs(z), Math.abs(z + s)) ** 2 < 3690 * 3690, offV = (x, z, s) => { const a = x > 0 ? x : x + s < 0 ? x + s : 0, b = z > 0 ? z : z + s < 0 ? z + s : 0; return a * a + b * b > 3710 * 3710; };
 
 export class Terrain {
   constructor(outer) { this.o = outer; this.q = new Quad(HM, DOM); this.setDetail(1); const S = 32, p = [], ix = []; for (let j = 0; j <= S; j++) for (let i = 0; i <= S; i++) p.push(i / S, 0, j / S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const a = j * (S + 1) + i, b = a + 1, c = a + S + 1, d = c + 1; if ((i + j) & 1) ix.push(a, c, b, b, c, d); else ix.push(a, c, d, a, d, b); }
-    const vert = /* glsl */`in vec4 aI; out vec3 vP;
+    const vert = /* glsl */`in vec4 aI; out vec3 vP; out float vGd;
       uniform vec3 uLodCam;
 #ifdef EDGE
       uniform highp sampler2D uHC; float hC(vec2 xz){vec2 t=mod((xz/24576.+.5)*2048.,2048.);ivec2 i=ivec2(t);vec2 f=t-vec2(i),g=1.-f;vec2 f2=f*f,f3=f2*f;vec4 X=vec4(g.x*g.x*g.x,4.-6.*f2.x+3.*f3.x,1.+3.*f.x+3.*f2.x-3.*f3.x,f3.x)/6.,Z=vec4(g.y*g.y*g.y,4.-6.*f2.y+3.*f3.y,1.+3.*f.y+3.*f2.y-3.*f3.y,f3.y)/6.;float h=0.;for(int j=0;j<4;j++){ivec2 q=i+ivec2(-1,j-1);h+=Z[j]*(X.x*texelFetch(uHC,q&2047,0).r+X.y*texelFetch(uHC,(q+ivec2(1,0))&2047,0).r+X.z*texelFetch(uHC,(q+ivec2(2,0))&2047,0).r+X.w*texelFetch(uHC,(q+ivec2(3,0))&2047,0).r);}
         return h+smoothstep(LAKE+.5,LAKE+6.,h)*((textureLod(uDet,xz/46.,0.).r-.5)*1.9+(textureLod(uDet,xz/17.3+.37,0.).r-.5)*.7);}
 #endif
       void main(){ vec2 g=position.xz; vec2 xz=aI.xy+g*aI.z; float c=aI.z/32.; float d=distance(uLodCam,vec3(xz.x,texelFetch(uH,ivec2(uOut<1.5?clamp(uvH(xz)*2048.,vec2(0.),vec2(2047.)):mod(uvH(xz)*2048.,2048.)),0).r,xz.y)); float k=smoothstep(.72,.98,d/aI.w);
-        xz-=fract(g*16.)*2.*c*k; vP=vec3(xz.x,uOut<.5&&dot(xz,xz)>3710.*3710.?-330.:hG(xz),xz.y);
+        xz-=fract(g*16.)*2.*c*k; vP=vec3(xz.x,uOut<.5&&dot(xz,xz)>3710.*3710.?-330.:hG(xz),xz.y); vGd=kcn>0?gDep:0.;
 #ifdef EDGE
  vec2 eu=abs(uvH(xz)-.5); float ew=smoothstep(.470,.496,max(eu.x,eu.y)); if(ew>0.)vP.y=mix(vP.y,hC(xz),ew);
 #endif
  gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`;
     const CV = `\n#define CVX ${CAVE.x.toFixed(1)}\n#define CVY ${H(CAVE.x, CAVE.z).toFixed(1)}\n#define CVZ ${CAVE.z.toFixed(1)}\n`;
-    const frag = CV + LAND + /* glsl */`in vec3 vP; void main(){ if(uOut>.5){float fd=smoothstep(uFar0.x,uFar0.y,distance(vP,uCam)); if(fd>0.&&fract(ign(gl_FragCoord.xy)+uJit*.61803399)<fd)discard;} vec2 uv=uvH(vP.xz); vec4 b=texture(uNrm,uv+.5/2048.); vec3 n; n.xz=b.xy*2.-1.; n.y=sqrt(max(1.-dot(n.xz,n.xz),.004)); n=normalize(n); eN=n; eW=.75;
-        float d=distance(vP,uCam); float ao=b.z; vec2 pu=(vP.xz-POOLC+380.)/760.; float pw=0.; if(max(abs(pu.x-.5),abs(pu.y-.5))<.5)pw=textureLod(uPool,pu,0.).r;
-        vec3 al=land(vP,n,ao,b.w,d,texture(uMask,uv).r);
+    const frag = CV + LAND + /* glsl */`in vec3 vP; in float vGd; void main(){ if(uOut>.5){float fd=smoothstep(uFar0.x,uFar0.y,distance(vP,uCam)); if(fd>0.&&fract(ign(gl_FragCoord.xy)+uJit*.61803399)<fd)discard;} vec2 uv=uvH(vP.xz); vec4 b=texture(uNrm,uv+.5/2048.); vec3 n; n.xz=b.xy*2.-1.; n.y=sqrt(max(1.-dot(n.xz,n.xz),.004)); n=normalize(n); eN=n; eW=.75;
+        float d=distance(vP,uCam); float ao=b.z,cw=0.; if(vGd>.004){ vec3 fn=normalize(cross(dFdx(vRel),dFdy(vRel))); if(dot(fn,vRel)>0.)fn=-fn; cw=smoothstep(.01,.12,vGd); n=normalize(mix(n,fn,cw*.92)); eN=n; ao*=mix(1.,.50,cw*smoothstep(0.,6.,vGd)); } vec2 pu=(vP.xz-POOLC+380.)/760.; float pw=0.; if(max(abs(pu.x-.5),abs(pu.y-.5))<.5)pw=textureLod(uPool,pu,0.).r;
+        vec3 al=land(vP,n,ao,b.w,d,texture(uMask,uv).r); if(cw>0.){ vec4 q1=texture(uNoise,vec2((vP.x+vP.z)/31.,vP.y/5.3)),q2=texture(uNoise,vec2((vP.x-vP.z)/7.,vP.y/1.7+q1.r)); float st=q1.b*.6+q2.r*.4; vec3 rk=mix(vec3(.085,.070,.075),vec3(.36,.29,.235),smoothstep(.30,.68,st)); rk=mix(rk,vec3(.40,.235,.13),smoothstep(.55,.70,q1.g)*.6); al=mix(al,rk*(.75+.5*q2.b),cw); landTr*=1.-cw; }
         float pz=smoothstep(350.,270.,distance(vP.xz,POOLC));
         if(pz>0.){ vec4 q=texture(uNoise,vP.xz/29.); vec3 tr=mix(vec3(.36,.285,.235),vec3(.50,.415,.335),tone(q.b,.5)); // cream rims, veils between the terraces
           float flat1=tone(b.y*0.+eN.y,.86); al=mix(al,mix(tr*vec3(.80,.72,.76),tr,flat1),pz*mix(.85,.80*tone(q.r+(1.-pw)*.12,.50),flat1)); vec2 sd=vec2(vP.x+vP.z,vP.y+uTime*7.); float fl=tone(texture(uNoise,sd/vec2(17.,90.)).r*.6+texture(uNoise,sd/vec2(5.,37.)).b*.4,.53)*(1.-flat1)*step(LAKE,vP.y); al=mix(al,vec3(.86,1.,1.04),fl*pz*.85); }
@@ -226,7 +232,7 @@ export class Terrain {
 // ---- things you can stand on that are not terrain
 export const solids = [];
 const same = (p, o) => o.copy(p);
-export const fixed = (s, o, geo, k) => { o.updateMatrixWorld(); const M = o.matrixWorld.clone(), I = M.clone().invert(); return exact(s, geo, k, (p, q) => q.copy(p).applyMatrix4(I), n => n.transformDirection(M)); };
+export const fixed = (s, o, geo, k) => { if (o.isMesh && !s.sight) s.fix = { o, geo, k }; o.updateMatrixWorld(); const M = o.matrixWorld.clone(), I = M.clone().invert(); return exact(s, geo, k, (p, q) => q.copy(p).applyMatrix4(I), n => n.transformDirection(M)); };
 export function addSolid(s) { const o = Object.assign({ toL: same, toW: same }, s); solids.push(o); return o; }
 
 const islandSd = seed => (x, y, z) => { const r = Math.hypot(x, z), n = vn3(x * 1.7 + seed, y * 1.3, z * 1.7), n2 = vn3(x * 4.3, y * 3.1 + seed, z * 4.3), n3 = vn3(x * 9, y * 7, z * 9 + seed); const t = clamp(1 + y / 1.35, 0.02, 1); const rad = .92 * t ** .62 + .10 * n * (1.4 - t) + .05 * n2;

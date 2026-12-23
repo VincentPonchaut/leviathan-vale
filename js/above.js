@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { G, SEA, mk, V, clamp, ss, rng, tick, HU } from './core.js';
 import { heaps, topAt, WN, WS } from './whitesea.js';
-import { addSolid, isle } from './world.js';
+import { addSolid, isle, wounds } from './world.js';
 import { NEEDLE } from './heights.js';
 import { COUNTRIES, TW, near } from './outer.js';
 
@@ -13,7 +13,8 @@ const vn = (x, z, s, o) => { x = x / s; z = z / s; const P = TW / s, i = Math.fl
 // low swells, the tower's bowl, and two sheets of heaps of different size standing in one another
 const TB = 1.4e6, ready = () => heaps(rng, G.uSun.value);
 export const deckH = (x, z) => { ready(); const t = ss(.52, .84, vn(x, z, 3072, 900)), a = (vn(x, z, 4096, 700) - .5) * 340, u = x - NEEDLE.x, v = z - NEEDLE.z, d = u * u + v * v, w = 1 - .74 * Math.exp(-d / TB); return DECK - 250 + 170 * vn(x, z, 1536, 300) + 420 * t * t - 170 * Math.exp(-d / 84000) + w * Math.max(topAt(x, z) + a, topAt(x * 1.5 + 1111, z * 1.5 + 2222) / 1.5 - a); };
-export const deckHole = (x, z) => ss(.735, .79, vn(x, z, 1536, 5000) * .8 + vn(x, z, 384, 5100) * .2);
+export const deckHole = (x, z) => Math.max(ss(.735, .79, vn(x, z, 1536, 5000) * .8 + vn(x, z, 384, 5100) * .2), wounds.n ? parted(x, z) : 0);
+const parted = (x, z) => { let m = 0; for (const c of wounds.L) { if (c.W <= 0) continue; const a = near(x - c.O.x), b = DECK - c.O.y, d = near(z - c.O.z), s = a * c.D.x + b * c.D.y + d * c.D.z; if (s < 0 || s > c.fo * 9) continue; const u = Math.abs(a * c.X.x + b * c.X.y + d * c.X.z) / (s * 3 + c.w0 * 3); if (u >= 1) continue; const g = (c.W * 2 + s * .042 * Math.min(1, c.W * .2)) * (1 - c.cl) * (1 - u * u) * ss(0, 1, (c.fo * 9 - s) / (400 + s)); if (g < .05) continue; m = Math.max(m, ss(1.12, .72, Math.abs(a * c.N.x + b * c.N.y + d * c.N.z) / g)); } return m; };
 const GL = /* glsl */`
 uint hs(uvec2 v){v=v*1664525u+1013904223u;v.x+=v.y*1664525u;v.y+=v.x*1664525u;v^=v>>16u;v.x+=v.y*1664525u;return v.x^(v.x>>16u);}
 float hv(ivec2 i){return float(hs(uvec2(i))>>8u)/16777216.;}
@@ -27,7 +28,8 @@ vec2 two(vec2 p,float l,float a){return vec2(textureLod(tWh,p*WQ,l).r+a,textureL
 float cr(vec4 v,float t){return v.y+.5*t*(v.z-v.x+t*(2.*v.x-5.*v.y+4.*v.z-v.w+t*(3.*(v.y-v.z)+v.w-v.x)));}
 float fine(vec2 p){vec2 u=p*WQ*2048.-.5,i=floor(u),f=u-i;ivec2 k=ivec2(i);vec4 r;for(int j=0;j<4;j++){int z=(k.y+j-1)&2047;r[j]=cr(vec4(texelFetch(tWh,ivec2((k.x-1)&2047,z),0).r,texelFetch(tWh,ivec2(k.x&2047,z),0).r,texelFetch(tWh,ivec2((k.x+1)&2047,z),0).r,texelFetch(tWh,ivec2((k.x+2)&2047,z),0).r),f.x);}return cr(r,f.y);}
 float whole(vec2 p){vec3 s=swell(p);return s.x+s.z*max(fine(p)+s.y,fine(p*1.5+vec2(1111.,2222.))/1.5-s.y);}
-float deckHole(vec2 p){return smoothstep(.735,.79,vni(p,1536.,5000)*.8+vni(p,384.,5100)*.2);}
+#define DECKY ${DECK.toFixed(1)}
+float deckHole(vec2 p){float h=smoothstep(.735,.79,vni(p,1536.,5000)*.8+vni(p,384.,5100)*.2);if(kcn>0){float r;h=max(h,1.-kcAir(vec3(p.x,DECKY,p.y)-uCam,r));}return h;}
 `;
 
 const half = A => { const B = new Uint16Array(A.length); for (let i = 0; i < A.length; i++) B[i] = THREE.DataUtils.toHalfFloat(A[i]); return B; };

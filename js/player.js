@@ -43,7 +43,7 @@ export class Player {
   // stretch when he lets go, squash when he lands; a spring carries it on
   pull(v) { this.sqV += v; }
   shift(ml) { if (this.gear < 5) this.gear++; this.gearT = 0; this.ev.gear = this.gear; this.kick = Math.max(this.kick, 5 + this.gear * 3.4); this.rub = Math.max(this.rub, .35 + .13 * this.gear); this.pull(3.2 + this.gear * .9); this.coil = .001; }
-  level(p) { return Math.hypot(p.x, p.z) > R ? SEA : LAKE; }
+  level(p) { const l = Math.hypot(p.x, p.z) > R ? SEA : LAKE; return this.cuts?.n0 && this.cuts.dry(p, l) ? Math.min(l, H(p.x, p.z) - 9) : l; }
   wet(p) { return p.y + .36 * HU() < this.level(p) && p.y > H(p.x, p.z) - 3; }
   teleport(x, y, z, face) { this.tpN = (this.tpN || 0) + 1; this.starM = null; this.hang = null; this.jcOn = false; this.jc = this.dashT = this.cmL = this.heat = this.blast = 0; this.road = null; this.pos.set(x, y ?? H(x, z), z); this.vel.set(0, 0, 0); this.mode = y === undefined || y === null ? 'ground' : 'air'; this.on = null; this.camera?.snap(); if (face !== undefined) this.face = face; this.cloth.forEach(c => c.first = true); }
   near(p) { return solids.filter(s => s.c.distanceToSquared(p) < (s.rad + 14) ** 2); }
@@ -249,8 +249,12 @@ export class Camera {
   snap() { this.f.copy(this.p.pos); this.kk = this.ss = 1; this.lift = 0; this.first = 1; }
   // distance to anything solid, seen from q
   free(q, sol) { let d = 1e9; for (const s of sol) d = Math.min(d, s.sd(q)); return d; }
-  back() { return this.bk || 0; }
+  back() { return (this.bk || 0) + (this.bh2 || 0); }
+  // the blow of a great cut goes through the hands that hold the camera; then they step back and up to see what it has done
+  punch(k) { this.p.kick = Math.max(this.p.kick || 0, 9 * k); this.dipV = (this.dipV || 0) + 1.6 * k; }
+  behold(k, sec) { this.bh = { t: 0, k, sec, p0: this.pitch }; }
   update(dt, I, giants) {
+    { const r = this.bh; if (r) { r.t += dt; const q = this.p; if (r.t > .6 && (q.mode !== 'ground' && Math.hypot(q.vel.x, q.vel.z) > 6 || q.mode === 'ground' && Math.hypot(q.vel.x, q.vel.z) > 2)) r.t += dt * 2; const f = ss(.10, 1.5, r.t) * (1 - ss(r.sec, r.sec + 1.7, r.t)); this.bh2 = 1.8 * r.k * f * (this.calm ? .5 : 1); if (this.idle > .1) this.pitch = damp(this.pitch, r.t < r.sec ? Math.min(r.p0, -.27) : r.p0, 1.5, dt); if (r.t > r.sec + 1.8) { this.bh = null; this.bh2 = 0; } } }
     { const r = this.rv; if (r) { r.t += dt; const q = this.p; if (r.t > .75 && (q.mode !== 'ground' || Math.hypot(q.vel.x, q.vel.z) > 2)) r.t += dt * 2.4; const f = ss(.02, .55, r.t) * (1 - ss(1.75, 3.3, r.t)); this.bk = (.05 + .30 * r.k) * f * (this.calm ? .6 : 1); if (this.idle > .1 && r.t < 1.8) this.pitch = damp(this.pitch, -.30, 1.6 * f, dt); if (r.t > 3.3) { this.rv = null; this.bk = 0; } } }
     const p = this.p, o = this.o, S = p.vel, sp = S.length(), hs = Math.hypot(S.x, S.z), m = p.mode, k = HS, c = this.cam; this.idle += dt;
     { const a = o.smooth > .5 ? 1 - Math.exp(-dt / (o.smooth * .0016)) : 1; this.yaw += this.px * a; this.pitch = clamp(this.pitch + this.py * a, -1.42, 1.36); this.px *= 1 - a; this.py *= 1 - a; }

@@ -23,7 +23,8 @@ export const G = {
   uSkyC: { value: [[.012,.085,.46],[.050,.300,.98],[.42,.86,1.30],[.42,.72,1.36],[.60,.92,1.52],[1.12,1.38,1.80],[2.35,2.28,2.15],[1,.86,.62]].map(a => new THREE.Vector3(...a)) }, uSkyP: { value: new THREE.Vector4(1, 1, 1, 0) }, uFoL: { value: new THREE.Vector3(1, 1, 1) },
   uCl: { value: null }, uCn: { value: null }, uCloT: { value: null }, uCloM4: { value: new THREE.Matrix4() }, uCloL: { value: new THREE.Vector3(2.34, 2.44, 2.48) }, uCloM: { value: new THREE.Vector3(1.14, 1.36, 1.80) }, uCloS: { value: new THREE.Vector3(.60, .80, 1.32) }, uCloD: { value: new THREE.Vector3(.25, .42, .84) }, uSkyB: { value: null },
   uLamp: { value: [0, 1].map(() => new THREE.Vector4(0, -1e4, 0, 0)) }, uLampC: { value: [0, 1].map(() => new THREE.Vector3(1, 1, 1)) }, uHS: { value: .18 }, uDo: { value: new THREE.Vector4(0, 0, DOM, CELL) }, uOut: { value: 0 }, uSpc: { value: 0 }, uCa0: { value: new THREE.Vector3() }, uCa1: { value: new THREE.Vector3() }, uDk: { value: 0 }, uHC: { value: null }, uFar0: { value: new THREE.Vector2(6400, 9200) }, uShN: { value: new THREE.Vector2(.035, .0005) }, uFs: { value: new THREE.Vector3(2600, 3300, 0) }, uMatC: { value: null }, uMatD: { value: null }, uLeafC: { value: null }, uImpA: { value: null }, uImpB: { value: null }, uGH: { value: null }, uGHo: { value: new THREE.Vector4(0, 0, 64, 0) }, uSh4: { value: null }, uShG: { value: new THREE.Matrix4() }, uJit: { value: 0 }, uMip: { value: 1 }, uMv: { value: 0 }, uNight: { value: 0 }, uCity: { value: 0 }, uFld: { value: null }, uFldP: { value: new THREE.Vector4(14, 0, 0, 0) }, uScar: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -9999, 0, 0)) }, uScarT: { value: new THREE.Vector4(99, 99, 99, 99) }, uMow: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uMowW: { value: new Float32Array(12) }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uCutT: { value: new THREE.Vector4(99, 99, 99, 99) }, uBlow: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSlow: { value: 0 }, uGaze: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrass: { value: 1 }, uMist: { value: 1 }, uWave: { value: 1 },
-  uPulse: { value: new THREE.Vector4(0, 0, 0, -1) }, uPulseA: { value: 0 }
+  uPulse: { value: new THREE.Vector4(0, 0, 0, -1) }, uPulseA: { value: 0 },
+  kcn: { value: 0 }, ...Object.fromEntries(['kcO', 'kcD', 'kcX', 'kcN', 'kcP', 'kcQ'].map(n => [n, { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }])), kcE: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }
 };
 
 export const LIB = /* glsl */`
@@ -56,11 +57,24 @@ mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 float vn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(uVol,(i+f+.5)/64.,0.).r;}
 #define POOLC vec2(1075.,-850.)
 vec2 uvH(vec2 xz){return (xz-uDo.xy)/uDo.z+.5;}
+// ---- cuts through the world. A cut is a plane: O where he stood (w: how far it reaches), D the way it went (w: half its width
+// there), X across (w: half its width at the end), N its normal (w: how wide the wound gapes), P depth, front of the opening,
+// front of the cut, how far healed, Q speed of the opening, speed of the cut, width of the mark (below 0: chaos), a random number
+#define NKC 6
+uniform int kcn; uniform vec4 kcO[NKC],kcD[NKC],kcX[NKC],kcN[NKC],kcP[NKC],kcQ[NKC]; uniform vec3 kcE[NKC];
+float kcJag(float s,float W,float e){return 1.+.26*sin(s*1.7/W+e)+.13*sin(s*4.3/W+e*2.7);}
+float kcHalf(int i,float s){return kcD[i].w+(kcX[i].w-kcD[i].w)*s/kcO[i].w;}
+float kcOpen(int i,float s){return smoothstep(0.,1.,(kcP[i].y-s)/(30.+kcN[i].w*9.))*(1.-kcP[i].w);}
+float kcGap(int i,float s){float L=kcO[i].w,W=kcN[i].w;if(s<0.||s>=L||W<=0.)return 0.;float o=kcOpen(i,s);return o<=0.?0.:W*o*clamp((s-.4)/(.5+W*17.),0.,1.)*sqrt(1.-s/L)*kcJag(s,W,kcQ[i].w);}
+float gDep=0.; // how deep the ground has been cut here
+float gash(vec2 xz,float h){gDep=0.;for(int i=0;i<kcn;i++){float A=kcP[i].x;vec3 N=kcN[i].xyz;float nh=length(N.xz);if(A<=0.||nh<.3)continue;vec3 q=vec3(xz.x,h,xz.y)-kcO[i].xyz;float s=dot(q,kcD[i].xyz),x=dot(q,kcX[i].xyz)/kcHalf(i,s);if(abs(x)>=1.)continue;float g=kcGap(i,s);if(g<.01)continue;float d=abs(dot(q,N))/nh/g;if(d<1.)gDep=max(gDep,A*g/kcN[i].w*min(1.,(1.-d)*1.6)*(1.-x*x*x*x));}return h-gDep;}
+// what is left of a cloud at r (seen from the eye): 0 where the cut went through and the air stands open. rim: beside it
+float kcAir(vec3 r,out float rim){float a=1.;rim=0.;for(int i=0;i<kcn;i++){if(kcN[i].w<=0.)continue;vec3 q=r-kcE[i];float s=dot(q,kcD[i].xyz);if(s<0.||s>kcP[i].y*9.)continue;float x=abs(dot(q,kcX[i].xyz))/(s*3.+kcD[i].w*3.);if(x>=1.)continue;float W=kcN[i].w,g=(W*2.+s*.042*min(1.,W*.2))*(1.-kcP[i].w)*(1.-x*x)*smoothstep(0.,1.,(kcP[i].y*9.-s)/(400.+s))*kcJag(s*.003+x*5.,1.,kcQ[i].w);if(g<.05)continue;float d=abs(dot(q,kcN[i].xyz))/g;a=min(a,smoothstep(.72,1.12,d));rim=max(rim,smoothstep(.70,1.05,d)*smoothstep(2.1,1.1,d));}return a;}
 float hAt(vec2 xz){vec2 t=uvH(xz)*2048.;if(uOut<1.5)t=clamp(t,vec2(1.),vec2(2045.));else t=mod(t,2048.);ivec2 i=ivec2(t);vec2 f=t-vec2(i),g=1.-f;vec2 f2=f*f,f3=f2*f;
   vec4 X=vec4(g.x*g.x*g.x,4.-6.*f2.x+3.*f3.x,1.+3.*f.x+3.*f2.x-3.*f3.x,f3.x)/6.,Z=vec4(g.y*g.y*g.y,4.-6.*f2.y+3.*f3.y,1.+3.*f.y+3.*f2.y-3.*f3.y,f3.y)/6.;float h=0.;
   for(int j=0;j<4;j++){ivec2 q=i+ivec2(-1,j-1);h+=Z[j]*(X.x*texelFetch(uH,q&2047,0).r+X.y*texelFetch(uH,(q+ivec2(1,0))&2047,0).r+X.z*texelFetch(uH,(q+ivec2(2,0))&2047,0).r+X.w*texelFetch(uH,(q+ivec2(3,0))&2047,0).r);}
   float m=smoothstep(LAKE+.5,LAKE+6.,h)*smoothstep(300.,380.,distance(xz,POOLC))*smoothstep(26.,70.,distance(xz,vec2(1462.,-447.)));
-  return h+m*((textureLod(uDet,xz/46.,0.).r-.5)*1.9+(textureLod(uDet,xz/17.3+.37,0.).r-.5)*.7);}
+  return gash(xz,h+m*((textureLod(uDet,xz/46.,0.).r-.5)*1.9+(textureLod(uDet,xz/17.3+.37,0.).r-.5)*.7));}
 bool inSea(vec3 p){return p.y<SEA&&dot(p.xz,p.xz)>RS*RS;}
 
 // ---- water optics (Beer-Lambert): KV along the view ray, KD down from the surface
@@ -124,7 +138,7 @@ vec3 grassC0(vec2 p){float a=textureLod(uNoise,p/520.,0.).r*.6+textureLod(uNoise
   return mix(g,mix(mix(vec3(.62,.20,.30),vec3(.92,.42,.50),smoothstep(.45,.55,t)),vec3(.42,.13,.16)*(.6+.8*c),uSB.y),(uOut<.5?texture(uMask,uvH(p)).g:0.));}
 float flowerMask(vec2 p){return smoothstep(.57,.66,textureLod(uNoise,p/110.+.17,0.).b);}
 // height of the ground near the eye, from a small map redrawn as you move (four reads instead of thirty)
-float hG(vec2 xz){vec2 u=(xz-uGHo.xy)/uGHo.z*1024.-.5;vec2 f=fract(u);ivec2 i=ivec2(floor(u));if(any(lessThan(i,ivec2(0)))||any(greaterThan(i,ivec2(1022))))return hAt(xz);return mix(mix(texelFetch(uGH,i,0).r,texelFetch(uGH,i+ivec2(1,0),0).r,f.x),mix(texelFetch(uGH,i+ivec2(0,1),0).r,texelFetch(uGH,i+ivec2(1,1),0).r,f.x),f.y);}
+float hG(vec2 xz){vec2 u=(xz-uGHo.xy)/uGHo.z*1024.-.5;vec2 f=fract(u);ivec2 i=ivec2(floor(u));if(any(lessThan(i,ivec2(0)))||any(greaterThan(i,ivec2(1022))))return hAt(xz);vec2 h=mix(mix(texelFetch(uGH,i,0).rg,texelFetch(uGH,i+ivec2(1,0),0).rg,f.x),mix(texelFetch(uGH,i+ivec2(0,1),0).rg,texelFetch(uGH,i+ivec2(1,1),0).rg,f.x),f.y);gDep=h.y;return h.x;}
 `;
 
 const FRAG = /* glsl */`float mvId=0.; // which moving giant this belongs to, so the picture can be carried along with it
