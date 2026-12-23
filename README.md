@@ -40,6 +40,8 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 
 *Calmer camera* in the pause menu turns off the flashes of ink, the cuts and most of the shake.
 
+In the middle of the valley stands a tower with a road winding up it; run it, climb it, swing up it or go straight up with E, which also carries you through whatever rock hangs overhead. Loose stones and cliff ledges lead to it from all sides. Behind the mountains lie three more countries: one of black columns and fire in the east, one of white dunes in the south, one of autumn woods in the west.
+
 Three roads of wind cross the valley. Fly into one and it carries you.
 
 There are things in this valley that the game does not mention. The last lines of the journal keep count.

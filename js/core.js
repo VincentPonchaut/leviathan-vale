@@ -112,7 +112,11 @@ vec3 pulseGlow(vec3 p){if(uPulse.w<0.)return vec3(0.);float d=distance(p,uPulse.
   float b=exp(-d*d/(20.+uPulse.w*uPulse.w*.0016))+.25*sat(1.+d/(uPulse.w*.35+1.))*step(d,0.);return vec3(.25,.95,1.)*b*uPulseA;}
 vec3 ambient(vec3 n){return mix(vec3(.58,.70,.92),vec3(.78,1.16,1.74),n.y*.5+.5)*uAmb+vec3(.16,.12,.06)*sat(dot(n,normalize(vec3(uSun.x,0.,uSun.z)))*.5+.5);}
 vec4 leafT(vec2 u){return uSB.y>.5?texture(uLeaf2,u):texture(uLeaf,u);}
-vec3 grassCol(vec2 p){float a=textureLod(uNoise,p/520.,0.).r*.6+textureLod(uNoise,p/91.+.3,1.).b*.4,c=textureLod(uNoise,p/23.,1.).r;
+// ember, white, autumn: the lands behind the mountains (world.js asks the same question)
+vec3 landW(vec2 p){float r=length(p);if(r<2350.||p.y<-.42*r)return vec3(0.);float a=atan(p.y,p.x);if(a<-1.)a+=6.2831853;float k=smoothstep(2480.,2780.,r+60.*sin(a*9.)+35.*sin(a*23.))*smoothstep(-.40,-.32,p.y/r);a+=.06*sin(r*.011)+.04*sin(r*.027+1.);float e=1.-smoothstep(.86,1.,a),w=smoothstep(2.16,2.30,a);return vec3(e,(1.-e)*(1.-w),w)*k;}
+vec3 grassC0(vec2 p);
+vec3 grassCol(vec2 p){vec3 g=grassC0(p),l=landW(p);if(l.z<=0.)return g;float a=textureLod(uNoise,p/137.,0.).r,b=textureLod(uNoise,p/19.+.2,0.).b,c=textureLod(uNoise,p/5.,0.).r;vec3 q=mix(vec3(.17,.050,.008),vec3(.40,.155,.020),smoothstep(.34,.60,a*.65+b*.35));q=mix(q,vec3(.60,.34,.055),smoothstep(.54,.74,a*.4+b*.6));return mix(g,q*(.75+.5*c),l.z);}
+vec3 grassC0(vec2 p){float a=textureLod(uNoise,p/520.,0.).r*.6+textureLod(uNoise,p/91.+.3,1.).b*.4,c=textureLod(uNoise,p/23.,1.).r;
   float t=a+(c-.5)*.10;vec3 g=mix(vec3(.070,.220,.050),vec3(.110,.300,.050),smoothstep(.42,.45,t));g=mix(g,vec3(.170,.370,.058),smoothstep(.52,.55,t));g=mix(g,vec3(.265,.430,.085),smoothstep(.63,.67,t));
   if(uSB.y>0.){float f1=textureLod(uNoise,p/11.3,0.).b,f2=textureLod(uNoise,p/3.1+.4,0.).r,m=a*.55+c*.25+f1*.2;vec3 q=mix(vec3(.024,.066,.012),vec3(.072,.165,.024),smoothstep(.30,.62,m));q=mix(q,vec3(.205,.265,.048),smoothstep(.50,.80,m+(f2-.5)*.25)*.75);q=mix(q,vec3(.135,.105,.050),smoothstep(.62,.76,f1*.6+c*.4)*.35);g=mix(g,q*(.72+.56*f2),uSB.y);}
   return mix(g,mix(mix(vec3(.62,.20,.30),vec3(.92,.42,.50),smoothstep(.45,.55,t)),vec3(.42,.13,.16)*(.6+.8*c),uSB.y),texture(uMask,(p+DOM*.5)/DOM).g);}
