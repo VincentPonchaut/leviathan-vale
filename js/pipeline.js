@@ -87,13 +87,22 @@ const VOL = RAY + /* glsl */`void main(){vec3 rd=rayDir(vU);float T=min(distAt(v
   float s0=1e6,s1=1e6;if(inSea(uCam)){s0=0.;s1=a>0.&&a<1e5?a:1e5;}else if(b<1e5&&uCam.y+rd.y*b<SEA&&a<=0.){s0=b;s1=1e5;}else if(uCam.y>SEA&&rd.y<0.){s0=(SEA-uCam.y)/rd.y;s1=a>s0?a:(b<1e5&&s0<b?b+1e5:1e5);if(s0>a&&s0<b)s0=b;}
   if(rd.y>0.)s1=min(s1,(SEA-uCam.y)/rd.y);s1=min(s1,min(T,s0+1500.));float sh=0.,sw=0.;
   if(s1>s0)for(int i=0;i<NA;i++){float f=(float(i)+j)/float(NA);float t=mix(s0,s1,f);vec3 p=uCam+rd*t;float dp=SEA-p.y;if(dp<0.)continue;vec2 q=p.xz+vec2(.36,-.28)*dp;
-    float n=textureLod(uNoise,q/520.+uTime*.0017,0.).r*.6+textureLod(uNoise,q/170.-uTime*.004,0.).b*.4;float k=exp(-KV.z*(t-s0)-KD.z*dp*.9);sh+=smoothstep(.44,.66,n)*k*farSh(p+uSun*30.);sw+=k;}
+    vec2 q2=p.xz-uSun.xz/uSun.y*dp*.8;float n=smoothstep(.3,.9,textureLod(uCau,q2/430.,2.2).r)*smoothstep(.15,.8,textureLod(uCau,q2.yx/170.+.3,1.8).r)*1.5+.35*smoothstep(.44,.66,textureLod(uNoise,q/520.+uTime*.0017,0.).r);float k=exp(-KV.z*(t-s0)-KD.z*dp*.9);sh+=n*k*farSh(p+uSun*30.);sw+=k;}
   float ao=1.;if(T<5190.){vec3 P=uCam+rd*distAt(vU,rd),N=octD(textureLod(tN,vU,0.).xy);P+=N*T*.0015;float occ=0.;vec2 ts=vec2(textureSize(tD,0))*.5;float ph=j*6.283;
     for(int i=0;i<9;i++){float f=(float(i)+fract(j*5.7))/9.;float r=(2.5+62.*f*f)*ts.y/450.;float an=ph+float(i)*2.4;vec2 u=vU+vec2(cos(an),sin(an))*r/ts;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)continue;vec3 r2=rayDir(u);vec3 q=uCam+r2*distAt(u,r2)-P;float d=length(q);float R0=T*(.012+.16*f);occ+=max(dot(q,N)/d-.10,0.)*smoothstep(2.2*R0,.5*R0,d);}
     ao=1.-sat(occ/9.*1.9);}
   o=vec4(w>0.?lit/w:1.,sw>0.?sh/sw:.35,ao,1.);}`;
 
-const COMP = RAY + CIR + /* glsl */`uniform sampler2D uSkyB; vec3 skyB(vec3 d){d.y=abs(d.y);vec3 c=textureLod(uSkyB,skyUV(d),0.).rgb*uSkyT;vec4 h=cirrus(d);c=mix(c,h.rgb,h.a);return uNight>0.?mix(c,nightSky(d),uNight):c;}
+// ---- where something broke through: trains of waves of three lengths, each at its own speed; white water that spreads,
+// thins and tears into lace (after the splashes of Atoll: Outer reef, MIT)
+const SPLASH = /* glsl */`uniform vec4 uSpl[10]; uniform vec2 uSplR[10];
+float lace(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),c=i+g;vec2 r=g+vec2(h21(c),h21(c+37.7))*.85+.075-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+// p: the point on the water, q: its place on that face; back: the tilt; returns the foam
+float spl(vec3 p,vec2 q,out vec3 tl){tl=vec3(0.);float F=0.;for(int i=0;i<10;i++){float s=uSplR[i].x;if(s<=0.)continue;float T=clamp(1.5*sqrt(s),.7,7.),ag=uTime-uSpl[i].w;if(ag<0.||ag>9.*T)continue;vec3 v=p-uSpl[i].xyz;vec2 qq=q;if(uSpl[i].y<SEA-2.&&uSpl[i].y>LAKE+2.){float sl0=s*.16*ag;v.y+=sl0;v.y*=mix(1.,.62,step(0.,v.y)*sat(ag/T));qq.y+=sl0;qq.y*=.6;}float d=length(v),far=s*3.+2.6*sqrt(s)*ag*1.3;if(d>far)continue;
+  float sl=0.;for(int k=0;k<3;k++){float la=s*(k==0?.85:k==1?.46:.25),cg=1.75*sqrt(la),rh=s*.55+cg*ag;sl+=cos(6.2831853*(d-2.*cg*ag)/la)*exp(-sq((d-rh)/(la*(1.+.5*ag/T))))/sqrt(1.+rh/s)*(k==0?1.:.8);}tl+=v/max(d,1e-3)*sl*.55*exp(-ag/(2.6*T));
+  float Rm=s*(.8+1.9*(1.-exp(-ag/T)))*(1.+.35*ag/(9.*T)),nz=textureLod(uNoise,qq/(s*5.)+uSplR[i].y,0.).r,n2=textureLod(uNoise,qq/(s*1.7)+uSplR[i].y*3.1,0.).b,n3=textureLod(uNoise,qq/(s*.55),0.).r;float e=smoothstep(Rm,Rm*.30,d+((nz-.5)*.9+(n2-.5)*.7+(n3-.5)*.35)*Rm);if(e>0.){float wh=exp(-ag/(.62*T))*(.55+.9*n2),la=smoothstep(9.*T,2.*T,ag);vec2 w=qq/(s*.22)+vec2(nz,textureLod(uNoise,qq/(s*3.)+.4,0.).b)*1.6;float c1=lace(w),c2=lace(w*2.7+9.);float th=.05+.75*wh*e;float f=max(smoothstep(th+.10,th-.04,c1),.7*smoothstep(th*.8+.08,th*.8-.04,c2));F=max(F,e*max(sat(wh)*.92*smoothstep(.16,.52,wh*e+(n3-.5)*.55+(c1-.3)*-.35),f*la*(.35+.65*e)));}}return sat(F);}
+`;
+const COMP = RAY + CIR + SPLASH + /* glsl */`uniform sampler2D uSkyB; vec3 skyB(vec3 d){d.y=abs(d.y);vec3 c=textureLod(uSkyB,skyUV(d),0.).rgb*uSkyT;vec4 h=cirrus(d);c=mix(c,h.rgb,h.a);return uNight>0.?mix(c,nightSky(d),uNight):c;}
 uniform float uUnder,uInk,uAO,uLn;uniform vec4 uInkC;uniform vec3 uSkyC7;
 float aoAt(vec2 uv){vec2 e=1./vec2(textureSize(tV,0));float z=lin(textureLod(tD,uv,0.).r),s=0.,w=0.;float an=dn()*6.283;for(int i=0;i<6;i++){float r=.5+.36*float(i),q=an+float(i)*2.4;vec2 u=uv+vec2(cos(q),sin(q))*r*e;float k=exp(-abs(lin(textureLod(tD,u,0.).r)-z)/(z*.02));s+=textureLod(tV,u,0.).z*k;w+=k;}return s/max(w,1e-3);}
 // ink: lines where depth breaks or a surface folds, owned by whatever is in front
@@ -117,6 +126,8 @@ float focus(sampler2D S,vec2 p,float h,float px){vec3 L=uSun;float ic=.7502*inve
   vec2 x=textureLod(S,q+e,lod).ba-textureLod(S,q-e,lod).ba,z=textureLod(S,q+e.yx,lod).ba-textureLod(S,q-e.yx,lod).ba;float pw=.5*tr/sp;vec2 a=pw*(x+r*dot(x,r)),b=pw*(z+r*dot(z,r)),N=.175*(m+n0);a-=r*N.x;b-=r*N.y;float t=a.x+b.y,J=1.-t+a.x*b.y-a.y*b.x,fl=1.+clamp(dot(N,L.xz)/max(.25,L.y),-.4,.47),sr=2.-2.*t+dot(a,a)+dot(b,b),v=.176+.052*lod;v*=v;float fo=v/(v*(sr+v+.42)+J*J)-v/(v*(2.42+v)+1.);return mix(1.,fl*(1.+.515*t*inversesqrt(1.+t*t)+2.22*fo),vis);}
 // light gathered on whatever lies under the water at p
 float bedLight(vec3 p,float top,float px){float h=top-p.y;if(h<=0.||uWv<.5)return 1.;float m=1./uHS;float a=focus(tSa,p.xz*m,h*m,px*m),b=focus(tSb,p.xz*m/BIG,h*m/BIG,px*m/BIG);return max(.35,1.+((a-1.)*1.3+(b-1.)*1.25)*uWave);}
+// what the underside of the sea mirrors: the drowned world, looked up in the picture, sunk in the water between
+vec4 under(vec3 p,vec3 r){float t=.03*distance(p,uCam)+.4,pt=0.;for(int i=0;i<18;i++){vec3 q=p+r*t;vec4 c=uVP*vec4(q,1.);if(c.w<=.01)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<.0||u.x>1.||u.y<.0||u.y>1.)break;float z=dot(q-uCam,uFwd),zs=zAt(u);if(zs<9e4&&z>zs&&z-zs<(t-pt)*1.7+2.){float a=pt,b=t;for(int k=0;k<4;k++){float h=.5*(a+b);vec3 e=p+r*h;vec4 g=uVP*vec4(e,1.);vec2 w=g.xy/g.w*.5+.5;if(dot(e-uCam,uFwd)>zAt(w)){b=h;u=w;}else a=h;}vec2 ed=smoothstep(vec2(0.),vec2(.08),u)*smoothstep(vec2(1.),vec2(.92),u);return vec4(min(textureLod(tC,u,0.).rgb,vec3(8.))*exp(-KV*b),ed.x*ed.y*smoothstep(1400.,500.,b));}pt=t;t*=1.40+.12*dn();}return vec4(0.);}
 // what the lake mirrors: search the picture first
 vec4 mirror(vec3 p,vec3 r,float lit){if(r.y<.0)r.y=-r.y;float t=.02*distance(p,uCam)+.15,pt=0.;for(int i=0;i<22;i++){vec3 q=p+r*t;vec4 c=uVP*vec4(q,1.);if(c.w<=.01)break;vec2 u=c.xy/c.w*.5+.5;if(u.x<.0||u.x>1.||u.y<.0||u.y>1.)break;float z=dot(q-uCam,uFwd),zs=zAt(u);if(zs<9e4&&z>zs&&z-zs<(t-pt)*1.6+.4){float a=pt,b=t;for(int k=0;k<5;k++){float h=.5*(a+b);vec3 e=p+r*h;vec4 g=uVP*vec4(e,1.);vec2 w=g.xy/g.w*.5+.5;if(dot(e-uCam,uFwd)>zAt(w)){b=h;u=w;}else a=h;}vec3 e=p+r*b;vec3 col=min(textureLod(tC,u,0.).rgb,vec3(8.));vec2 ed=smoothstep(vec2(0.),vec2(.07),u)*smoothstep(vec2(1.),vec2(.93),u);float d=distance(e,uCam);return vec4(air(col,uCam,(e-uCam)/d,d,lit),ed.x*ed.y*step(LAKE,e.y+.3));}pt=t;t*=1.42+.12*dn();}return vec4(0.);}
 vec4 wtex(vec2 p,float s,vec2 v,float px){return textureLod(uWater,(p+v*uTime)/s,max(0.,log2(px*512./s)));}
@@ -131,7 +142,7 @@ vec3 wallN(vec3 p,float t,out float fall){vec3 n=-normalize(vec3(p.x,0.,p.z));ve
   float rg;vec2 wv=swell(vec2(s,p.y+uTime*2.2),px,1.,1.1,rg);gRough=rg;return normalize(n*2.4+u*(g.x+wv.x*1.9)+vec3(0.,g.y+wv.y*1.9,0.));}
 float shaftsAt(vec2 uv){vec2 e=.75/vec2(textureSize(tV,0));return (textureLod(tV,uv+e,0.).y+textureLod(tV,uv-e,0.).y+textureLod(tV,uv+vec2(e.x,-e.y),0.).y+textureLod(tV,uv+vec2(-e.x,e.y),0.).y)*.25;}
 float litAt(vec2 uv){vec2 e=1.*vec2(1.)/vec2(textureSize(tV,0));return (textureLod(tV,uv+e,0.).x+textureLod(tV,uv-e,0.).x+textureLod(tV,uv+vec2(e.x,-e.y),0.).x+textureLod(tV,uv+vec2(-e.x,e.y),0.).x)*.25;}
-vec3 inSeaCol(vec3 c,vec3 p0,vec3 rd,float L,float sh){L=min(L,6000.);vec3 s=seaScatter(SEA-p0.y,rd.y,L);return c*exp(-KV*L)+s*mix(.62,1.75,sh);}
+vec3 inSeaCol(vec3 c,vec3 p0,vec3 rd,float L,float sh){L=min(L,6000.);vec3 s=seaScatter(SEA-p0.y,rd.y,L*L/(L+85.));if(inSea(uCam))s*=mix(.50,1.30,smoothstep(-.75,.80,rd.y));return c*exp(-KV*L)+s*mix(.55,1.75,sh);}
 vec3 reflSky(vec3 r,vec3 p){ // sky, or the sea wall when a lake looks back at it
   vec3 c=sky(r,2.);if(dot(p.xz,p.xz)<RS*RS&&r.y<.75){float a,b;cyl(p,r,a,b);float y=p.y+r.y*b;vec2 h=p.xz+r.xz*b;float m=smoothstep(SEA+12.,SEA-12.,y)*smoothstep(-.33*RS,-.47*RS,h.y);if(m>0.){vec3 w=seaScatter(SEA-y,r.y,900.)*1.15+sky(reflect(r,-normalize(vec3(h.x,0.,h.y))),3.)*.12;c=mix(c,air(w,p,r,b,1.),m);}
     float g=smoothstep(.36,.16,r.y)*smoothstep(-.42*RS,-.22*RS,h.y);c=mix(c,air(vec3(.20,.27,.13)*uFoL,p,r,900.,1.),g*.85);}return c;}
@@ -151,22 +162,24 @@ void main(){
   // lake surface inside the valley
   float lk=1e6;if(!cs&&ro.y>LAKE&&rd.y<-1e-5){float t=(LAKE-ro.y)/rd.y;vec2 h=ro.xz+rd.xz*t;if(dot(h,h)<RS*RS)lk=t;}
   if(cs&&rd.y<-1e-5&&a>0.&&a<1e5){float t=(LAKE-ro.y)/rd.y;if(t>a&&t<b)lk=t;}
-  vec3 N=vec3(0.,1.,0.);float cr=0.,fall=0.,F=0.;vec3 surf=vec3(0.),hp=vec3(0.);
+  vec3 N=vec3(0.,1.,0.);float cr=0.,fall=0.,F=0.,sf=0.;vec3 surf=vec3(0.),hp=vec3(0.);
   bool hitS=e<ts,hitL=lk<ts&&lk<e;
-  if(hitS&&!hitL){hp=ro+rd*e;N=kind==1?seaN(hp.xz,e,-rd.y,cr):wallN(hp,e,fall);
+  if(hitS&&!hitL){hp=ro+rd*e;N=kind==1?seaN(hp.xz,e,-rd.y,cr):wallN(hp,e,fall);{vec3 tl;sf=spl(hp,kind==1?hp.xz:vec2(atan(hp.z,hp.x)*RS,hp.y),tl);N=normalize(N+tl);}
     vec3 off=N-(kind==1?vec3(0,1,0):-normalize(vec3(hp.x,0.,hp.z)));vec2 du=vec2(dot(off,normalize(cross(uFwd,vec3(0,1,0)))),off.y*.6)*(.018+.55/(e+14.));
     vec2 u2=clamp(vU+du,vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>e){col=scn(u2);ts=t2;}}
-  else if(hitL){hp=ro+rd*lk;N=lakeN(hp.xz,lk,-rd.y,cr);vec2 u2=clamp(vU+N.xz*(.02+.4/(lk+10.)),vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>lk){col=scn(u2);ts=t2;}}
+  else if(hitL){hp=ro+rd*lk;N=lakeN(hp.xz,lk,-rd.y,cr);{vec3 tl;sf=spl(hp,hp.xz,tl);N=normalize(N+tl);}vec2 u2=clamp(vU+N.xz*(.02+.4/(lk+10.)),vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>lk){col=scn(u2);ts=t2;}}
   bool isSky=ts>9e4;
   if(isSky){col=skyB(rd);float s=dot(rd,uSun);col+=(1.-uNight)*(uSkyC7*vec3(11.,11.,11.)*smoothstep(.99925,.99955,s)+uSkyC7*vec3(1.2,1.15,1.1)*(.45*pow(sat(s),420.)+.22*pow(sat(s),60.)));if(uNight>0.)col=mix(col,darkSky(rd,nightSky(rd)),uNight);if(rd.y<0.)col=airCol(rd);}
   if(cs){ // camera inside the sea: water first, then maybe out through the wall or the surface
     float top=rd.y>1e-5?(SEA-ro.y)/rd.y:1e6;float wl=a>0.&&a<1e5?a:1e6;float x=min(top,wl);
     if(x<ts){vec3 q=ro+rd*x;float c2;bool isTop=top<wl;vec3 n=isTop?seaN(q.xz,x,abs(rd.y),c2):-wallN(q,x,fall);if(!isTop){n=-n;}
-      float cosi=abs(dot(rd,n));float k=1.-1.77*(1.-cosi*cosi);float f=k<0.?1.:mix(.03,1.,pow(sat(1.-sqrt(k)),4.));
-      vec3 thru;if(isTop){vec3 rr=refract(rd,-n,1.33);thru=k<0.?vec3(0.):sky(rr,1.)*.95+vec3(8.,6.6,4.6)*pow(sat(dot(rr,uSun)),500.);}
+      // close by, the small ripples break the window's edge into flickering pieces
+      vec2 wv=vec2(0.);{float nr=smoothstep(34.,2.,x);vec2 fq=isTop?mat2(.8,.6,-.6,.8)*q.xz:vec2(atan(q.z,q.x)*RS,q.y);float S=exp2(floor(log2(clamp(x*.22,.12,24.))));vec2 s1=(textureLod(uCau,fq/(S*17.)+.31,.5).ba+textureLod(uCau,rot(.9)*fq.yx/(S*7.3)+.77,1.).ba*.8+textureLod(uCau,rot(2.1)*fq/(S*47.)+.1,0.).ba)*.75;wv=s1;vec3 tl;float ff=spl(q,isTop?q.xz:fq,tl);fall=max(fall,ff);if(isTop)n=normalize(n+vec3(s1.x,0.,s1.y)*mix(.16,.34,nr)+tl);else{vec3 m0=-normalize(vec3(q.x,0.,q.z)),u0=vec3(-m0.z,0.,m0.x);n=normalize(n+(u0*s1.x+vec3(0.,s1.y,0.))*mix(.12,.30,nr)*sign(dot(n,m0))+tl);}}
+      float cosi=abs(dot(rd,n));float k=1.-1.77*(1.-cosi*cosi);float f=1.-smoothstep(0.,.13,k)*(1.-pow(1.-sqrt(max(k,0.)),5.));
+      vec3 thru;if(isTop){vec3 rr=refract(rd,-n,1.33);thru=k<0.?vec3(0.):(sky(rr,0.)*2.9+vec3(40.,34.,25.)*pow(sat(dot(rr,uSun)),900.)+vec3(3.,2.5,1.8)*pow(sat(dot(rr,uSun)),40.))*clamp(1.+1.3*(wv.x*.6-wv.y*.8),.55,1.9);}
       else{vec3 c3=col;if(hitL){float d=ts-lk;c3=c3*exp(-vec3(.09,.025,.02)*d)+vec3(.02,.22,.26)*uSeaL*(1.-exp(-.03*d));c3=mix(c3,reflSky(reflect(rd,N),hp),.04+.5*pow(1.-sat(-dot(rd,N)),5.));}
-        float L=(hitL?lk:min(ts,b<1e5?b:ts))-x;thru=air(c3,q,rd,min(L,9000.),lit);f=min(f,.8);}
-      vec3 rc=reflect(rd,n);vec3 inn=seaScatter(SEA-q.y,rc.y,900.)*1.25;col=mix(thru,inn,f)+ (isTop?vec3(.10,.22,.24)*sq(c2)*2.:vec3(.3,.4,.4)*fall*.4);ts=x;}
+        float L=(hitL?lk:min(ts,b<1e5?b:ts))-x;thru=air(c3,q,rd,min(L,9000.),lit)*1.25;f=min(f,.8);}
+      vec3 rc=reflect(rd,n);if(isTop)rc.y=-abs(rc.y);vec3 inn=seaScatter(SEA-q.y,rc.y,900.)*(isTop?.72:1.1)*(.45+1.5*sat(.35+wv.x*.9-wv.y*1.1));{vec4 mr=under(q-(isTop?vec3(0.,.2,0.):vec3(0.)),rc);inn=mix(inn,mr.rgb+inn*.38,mr.a*.9);}col=mix(thru,inn,f)+ (isTop?vec3(.10,.22,.24)*sq(c2)*2.+vec3(1.1,1.35,1.4)*uFoL*fall*.8:vec3(.3,.4,.4)*fall*.4);ts=x;}
     col=inSeaCol(col,ro,rd,ts,sh);
   }else{
     float first=min(e,min(lk,ts));vec3 S=uSunC;
@@ -178,7 +191,7 @@ void main(){
       if(lk<16.)col=mix(col,vec3(1.2,1.4,1.5)*uFoL*mix(.5,1.,vis),smoothstep(.22,.75,abs(fld(q.xz).x))*.55*smoothstep(.35,.6,fr.g*.6+fr.r*.5));
       if(uNight>0.&&lk<40.)col+=vec3(.05,.75,.95)*uNight*smoothstep(.02,.35,abs(fld(q.xz).x))*1.6;
       // white water where the wall seeps down into the lake
-      float rr=RS-length(q.xz);float fo=exp(-rr/60.)*smoothstep(.40,.66,textureLod(uNoise,q.xz/29.+vec2(uTime*.012),0.).b*.45+fr.r*.55+.25*exp(-rr/14.)-.06);col=mix(col,vec3(1.3,1.5,1.55)*uFoL,fo*.85);}
+      float rr=RS-length(q.xz);float fo=exp(-rr/60.)*smoothstep(.40,.66,textureLod(uNoise,q.xz/29.+vec2(uTime*.012),0.).b*.45+fr.r*.55+.25*exp(-rr/14.)-.06);col=mix(col,vec3(1.3,1.5,1.55)*uFoL,fo*.85);col=mix(col,vec3(1.45,1.62,1.68)*uFoL*mix(.6,1.,vis),sf*.92);}
     else if(hitS){
       float w1=ts;vec3 q=hp;
       if(kind==1&&dot(ro.xz,ro.xz)>0.&&a>e&&a<1e5&&a<ts){ // over the lip: through the water, out into the valley
@@ -192,7 +205,7 @@ void main(){
       col+=S*vis*(glitter(-rd,N,gRough)*(kind==1?1.:.6)+pow(sat(dot(r,uSun)),18.)*.05);
       if(kind==1){float edge=length(q.xz)-RS;float lip=exp(-max(edge,0.)/26.)*(.35+.65*textureLod(uNoise,vec2(atan(q.z,q.x)*RS/48.,edge/60.+uTime*.09),0.).r*1.4);vec3 fr=textureLod(tFr,q.xz/31.,max(0.,log2(e*uRes.x*17.))).rgb*.6+textureLod(tFr,q.zx/8.3+uTime*.004,max(0.,log2(e*uRes.x*62.))).rgb*.4;float f2=max(smoothstep(.62,.72,cr+(fr.r-.5)*.5)*.55*exp(-e/1500.),smoothstep(.26,.52,sat(lip)*(.45+1.1*fr.g)));col=mix(col,vec3(1.45,1.62,1.68)*uFoL*mix(.65,1.12,vis),sat(f2)*.8);
         col+=vec3(.02,.20,.20)*cr*.5*vis;}
-      else col=mix(col,vec3(1.35,1.62,1.72)*uFoL*mix(.72,1.1,vis),sat(fall)*.66);
+      else col=mix(col,vec3(1.35,1.62,1.72)*uFoL*mix(.72,1.1,vis),sat(fall)*.66);col=mix(col,vec3(1.45,1.64,1.70)*uFoL*mix(.65,1.1,vis),sf*.92);
     }
     if(ro.y<LAKE&&dot(ro.xz,ro.xz)<RS*RS){ // looking out from under the lake
       float up=rd.y>1e-5?(LAKE-ro.y)/rd.y:1e6;float L=min(min(up,ts),b);vec3 sc=uSeaL*vec3(.02,.34,.42)*mix(.75,1.3,sat(rd.y+.5));
@@ -223,7 +236,7 @@ void main(){ivec2 S=textureSize(tCur,0);vec2 R0=vec2(S),p=vU*R0+uJ;ivec2 c=ivec2
   float conf=max(best,.06);float al=conf/(n+conf);o=vec4(mix(H,cur,al),min(n+conf,24.));if(bad(o))o=vec4(bad(vec4(cur,0.))?vec3(.3,0.,0.):cur,.1);}`;
 
 export class Pipeline {
-  constructor(r, scene, over, cam) { this.r = r; this.rev = !!r.extensions.get('EXT_clip_control'); this.scene = scene; this.over = over; this.cam = cam; this.u = { tC: { value: null }, tD: { value: null }, tV: { value: null }, tN: { value: null }, uInk: { value: 1.2 }, uAO: { value: 0 }, uLn: { value: 0 }, tSa: { value: null }, tSb: { value: null }, tFr: { value: null }, uWv: { value: 0 }, uVP: { value: new THREE.Matrix4() }, uInkC: { value: new THREE.Vector4(.004, .008, .028, .9) }, uSkyC7: { value: G.uSkyC.value[7] }, tV0: { value: null }, tS0: { value: null }, uRev: { value: +this.rev }, uRF: { value: V(0, 0, 1) }, uRX: { value: V(1, 0, 0) }, uRY: { value: V(0, 1, 0) }, uRes: { value: new THREE.Vector2() }, uNear: { value: .2 }, uFar: { value: 60000 }, uFwd: { value: V(0, 0, 1) }, uUnder: { value: 0 }, tCur: { value: null }, tHi: { value: null }, uJ: { value: new THREE.Vector2() }, uPV: { value: new THREE.Matrix4() }, uMo: { value: Array.from({ length: NM }, () => new THREE.Matrix4()) }, uReset: { value: 1 }, uUp: { value: 1 } }; this.movers = []; this.fi = 0; this.pcam = V(0, 0, 0); this.pview = new THREE.Matrix4(); this.pproj = new THREE.Matrix4(); this.sharp = .8; this.taaOn = true; this.taa = fs(TAA, this.u);
+  constructor(r, scene, over, cam) { this.r = r; this.rev = !!r.extensions.get('EXT_clip_control'); this.scene = scene; this.over = over; this.cam = cam; this.u = { tC: { value: null }, tD: { value: null }, tV: { value: null }, tN: { value: null }, uInk: { value: 1.2 }, uAO: { value: 0 }, uLn: { value: 0 }, tSa: { value: null }, tSb: { value: null }, tFr: { value: null }, uWv: { value: 0 }, uVP: { value: new THREE.Matrix4() }, uInkC: { value: new THREE.Vector4(.004, .008, .028, .9) }, uSkyC7: { value: G.uSkyC.value[7] }, tV0: { value: null }, tS0: { value: null }, uRev: { value: +this.rev }, uRF: { value: V(0, 0, 1) }, uRX: { value: V(1, 0, 0) }, uRY: { value: V(0, 1, 0) }, uRes: { value: new THREE.Vector2() }, uNear: { value: .2 }, uFar: { value: 60000 }, uFwd: { value: V(0, 0, 1) }, uUnder: { value: 0 }, tCur: { value: null }, tHi: { value: null }, uJ: { value: new THREE.Vector2() }, uPV: { value: new THREE.Matrix4() }, uMo: { value: Array.from({ length: NM }, () => new THREE.Matrix4()) }, uReset: { value: 1 }, uUp: { value: 1 }, uSpl: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, 0, 0, -1e4)) }, uSplR: { value: Array.from({ length: 10 }, () => new THREE.Vector2()) } }; this.movers = []; this.fi = 0; this.pcam = V(0, 0, 0); this.pview = new THREE.Matrix4(); this.pproj = new THREE.Matrix4(); this.sharp = .8; this.taaOn = true; this.taa = fs(TAA, this.u);
     { const f = new THREE.DataTexture(new Uint8Array([120, 110, 120, 255]), 1, 1); f.needsUpdate = true; this.u.tFr.value = f; new THREE.TextureLoader().load('tex/froth.webp', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; this.u.tFr.value = t; }, undefined, () => { }); }
     if (r.extensions.has('EXT_color_buffer_float')) { this.wa = createSpectrum(r, 128); this.wb = createSpectrum(r, 128, 77031); this.u.tSa.value = this.wa.texture; this.u.tSb.value = this.wb.texture; this.u.uWv.value = 1; } else this.u.tSa.value = this.u.tSb.value = this.u.tFr.value;
     this.vol = fs(VOL, this.u, { defines: { NA: 8 } }); this.comp = fs(COMP, this.u);

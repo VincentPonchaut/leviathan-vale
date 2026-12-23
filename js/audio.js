@@ -51,6 +51,8 @@ export class Sound {
   gear(g) { this.on(t => { const f = [0, 220, 293.7, 440, 587.3, 880][g]; this.noise(t, .12, .3 + .08 * g, 5200, 1500, 'bandpass', .2, .8); this.noise(t + .02, .5 + .1 * g, .2 + .08 * g, 2400, 220, 'bandpass', .5); this.drum(t, .22 + .1 * g, 84 + 8 * g); this.chord(t, [f / 2, f * .75, f], .35 + .12 * g, .05 + .035 * g, 'sawtooth', 1600 + 700 * g); }); }
   pick(n) { this.on(t => this.tone(587.3 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][n] / 12), t, .35, .06, 'sine', this.out, .8)); }
   bump(k) { this.on(t => { this.drum(t, .25 + .4 * k, 70); this.noise(t, .2, .3 * k, 1800, 200, 'lowpass', .3); }); }
+  // the pod talking: a few clicks, a whistle that slides
+  whistle(d) { this.on(t => { const g = clamp(26 / (d + 60), .02, .22); for (let i = 0, q = 0; i < 9; i++) { this.noise(t + q, .012, g * .5, 7000, 5200, 'bandpass', .4, 5); q += .10 * .84 ** i; } for (let i = 0; i < 2; i++) { const f = 1900 + Math.random() * 1500; this.tone(f, t + .5 + i * .55, .45, g * .22, 'sine', this.lp, 1.4, f * (Math.random() < .5 ? 1.7 : .62)); } }); }
   hand() { this.on(t => this.noise(t, .07, .07, 1600 + Math.random() * 700, 500, 'bandpass', .05)); }
   pip() { if (!this.ok) return; this.tone(1568, this.c.currentTime, .16, .018, 'sine', this.lp, .5); }
   slide() { if (!this.ok) return; this.noise(this.c.currentTime, .7, .22, 1400, 500, 'bandpass', .2); }

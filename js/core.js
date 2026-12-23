@@ -19,7 +19,7 @@ export const G = {
   uShM: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
   // style controls: A cel, ambient, cool shadow, gloss | B flatness, detail, contact shade, rim | C drawn lines, saturation, translucency, haze
   uSA: { value: new THREE.Vector4(1, 1, 1, 0) }, uSB: { value: new THREE.Vector4(1, 0, 0, 1) }, uSC: { value: new THREE.Vector4(1, 1, 1, 1) },
-  uHz: { value: new THREE.Vector4(.27, .60, 1.20, .62) }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uTex: { value: 1 }, uSkyT: { value: new THREE.Vector3(1, 1, 1) }, uSeaL: { value: new THREE.Vector3(1, 1, 1) }, uPfL: { value: new THREE.Vector3(1.85, 1.84, 1.80) }, uPfS: { value: new THREE.Vector3(.80, 1.08, 1.62) },
+  uHz: { value: new THREE.Vector4(.27, .60, 1.20, .62) }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uTex: { value: 1 }, uCau: { value: null }, uSkyT: { value: new THREE.Vector3(1, 1, 1) }, uSeaL: { value: new THREE.Vector3(1, 1, 1) }, uPfL: { value: new THREE.Vector3(1.85, 1.84, 1.80) }, uPfS: { value: new THREE.Vector3(.80, 1.08, 1.62) },
   uSkyC: { value: [[.012,.085,.46],[.050,.300,.98],[.42,.86,1.30],[.42,.72,1.36],[.60,.92,1.52],[1.12,1.38,1.80],[2.35,2.28,2.15],[1,.86,.62]].map(a => new THREE.Vector3(...a)) }, uSkyP: { value: new THREE.Vector4(1, 1, 1, 0) }, uFoL: { value: new THREE.Vector3(1, 1, 1) },
   uCl: { value: null }, uCn: { value: null }, uCloT: { value: null }, uCloM4: { value: new THREE.Matrix4() }, uCloL: { value: new THREE.Vector3(2.34, 2.44, 2.48) }, uCloM: { value: new THREE.Vector3(1.14, 1.36, 1.80) }, uCloS: { value: new THREE.Vector3(.60, .80, 1.32) }, uCloD: { value: new THREE.Vector3(.25, .42, .84) }, uSkyB: { value: null },
   uLamp: { value: [0, 1].map(() => new THREE.Vector4(0, -1e4, 0, 0)) }, uLampC: { value: [0, 1].map(() => new THREE.Vector3(1, 1, 1)) }, uHS: { value: .18 }, uShN: { value: new THREE.Vector2(.035, .0005) }, uMatC: { value: null }, uMatD: { value: null }, uLeafC: { value: null }, uImpA: { value: null }, uImpB: { value: null }, uGH: { value: null }, uGHo: { value: new THREE.Vector4(0, 0, 64, 0) }, uSh4: { value: null }, uShG: { value: new THREE.Matrix4() }, uJit: { value: 0 }, uMip: { value: 1 }, uMv: { value: 0 }, uNight: { value: 0 }, uCity: { value: 0 }, uFld: { value: null }, uFldP: { value: new THREE.Vector4(14, 0, 0, 0) }, uScar: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -9999, 0, 0)) }, uScarT: { value: new THREE.Vector4(99, 99, 99, 99) }, uBlow: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSlow: { value: 0 }, uGaze: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrass: { value: 1 }, uMist: { value: 1 }, uWave: { value: 1 },
@@ -34,7 +34,7 @@ precision highp float; precision highp int; precision highp sampler2D; precision
 #define DOM ${DOM.toFixed(1)}
 #define CELL ${CELL}
 #define PI 3.14159265
-uniform vec2 uShN; uniform float uSlow, uTex; uniform vec3 uSkyT; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
+uniform vec2 uShN; uniform float uSlow, uTex; uniform sampler2D uCau; uniform vec3 uSkyT; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
 uniform sampler2D uNoise, uWater, uSky, uH, uNrm, uLeaf, uLeaf2, uMask, uPool, uDet; uniform sampler3D uVol;
 uniform sampler2DShadow uSh0, uSh1, uSh2, uSh3, uSh4; uniform mat4 uShM[4], uShG; uniform sampler2DArray uMatC, uMatD; uniform sampler2D uLeafC, uGH; uniform vec4 uGHo; uniform float uJit,uMip,uMv; uniform float uNight,uCity; uniform vec4 uLamp[2]; uniform vec3 uLampC[2]; uniform sampler2D uFld; uniform vec4 uFldP,uScar[4],uScarT,uBlow[2];
 vec2 octE(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 e=n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return e*.5+.5;}
@@ -63,16 +63,20 @@ float hAt(vec2 xz){vec2 t=clamp((xz+DOM*.5)/CELL,vec2(1.),vec2(2045.));ivec2 i=i
 bool inSea(vec3 p){return p.y<SEA&&dot(p.xz,p.xz)>RS*RS;}
 
 // ---- water optics (Beer-Lambert): KV along the view ray, KD down from the surface
-const vec3 KV=vec3(.0140,.0030,.00160); const vec3 KD=vec3(.0120,.00325,.00175);
+const vec3 KV=vec3(.0118,.0031,.00195); const vec3 KD=vec3(.0098,.0031,.00190);
 const vec3 HOT=vec3(9.6,2.9,.34); // what still burns while time is held
-const vec3 SEAC=vec3(.03,.74,1.00);
-vec3 seaScatter(float d0,float dy,float L){vec3 k=max(KV-KD*dy,vec3(1e-5));return SEAC*uSeaL*KV*exp(-KD*max(d0,0.))*(1.-exp(-k*L))/k;}
+const vec3 SEAC=vec3(.03,.50,.90);
+vec3 seaScatter(float d0,float dy,float L){vec3 k=max(KV-KD*dy,vec3(1e-5));vec3 s=SEAC*uSeaL*KV*exp(-KD*max(d0,0.))*(1.-exp(-k*L))/k;float l=dot(s,vec3(.2,.5,.3));return mix(s,l*vec3(.22,1.22,1.42),.22+.42*smoothstep(150.,650.,d0-dy*L*.3));}
+// the net of light on whatever lies under the water: fine and quick near the surface, broad and slow below, and always of a
+// size that can be seen from where you are
+vec3 net(vec2 q,float T,float d,float D){float l=clamp(log2(max(D,.05)/T*.36),0.,6.),sh=clamp(d*.010,0.,3.);vec2 o=vec2(.0052,.0036);float m=textureLod(uCau,q/T,l+sh).r;vec3 f=vec3(textureLod(uCau,q/T+o,l+sh).r,m,textureLod(uCau,q/T-o,l+sh).r);float b=textureLod(uCau,q.yx/(T*4.1)+.37,max(l-2.,0.)).g;return mix(pow(f,vec3(1.35)),vec3(b*1.15),smoothstep(20.,240.,d))*(.55+.45*b);}
 vec3 seaSun(vec3 p){
-  if(p.y<LAKE&&dot(p.xz,p.xz)<RS*RS){float d=LAKE-p.y;return exp(-vec3(.09,.025,.02)*d);}
-  if(!inSea(p))return vec3(1.);
-  float d=SEA-p.y;vec2 q=p.xz+uSun.xz/uSun.y*d*.6;
-  float c=min(textureLod(uNoise,q/95.+uTime*.011,0.).g,textureLod(uNoise,q/71.-uTime*.013,0.).g);
-  return exp(-KD*d*.8)*(vec3(.8)+vec3(1.6,2.,2.)*pow(c,2.5)*exp(-d/320.));}
+  bool lk=p.y<LAKE&&dot(p.xz,p.xz)<RS*RS;if(!lk&&!inSea(p))return vec3(1.);
+  float d=(lk?LAKE:SEA)-p.y,D=distance(p,uCam);vec2 q=p.xz-uSun.xz/uSun.y*d*.8;float l=log2(clamp(D*.20,.35,64.)),k=floor(l);
+  vec3 P=mix(net(q,exp2(k),d,D),net(q,exp2(k+1.),d,D),smoothstep(.25,.75,l-k));
+  if(lk)return exp(-vec3(.09,.025,.02)*d)*mix(vec3(1.),vec3(.70)+.80*min(P,vec3(4.)),smoothstep(0.,1.2,d));
+  vec3 e=max(exp(-KD*d*.8),vec3(.030,.062,.080));e=mix(e,dot(e,vec3(.2,.5,.3))*vec3(.62,1.42,1.12),.86*smoothstep(100.,480.,d))*(1.+.7*smoothstep(300.,700.,d));
+  return e*(vec3(.72)+.95*min(P,vec3(5.))*smoothstep(520.,60.,d)+.28*smoothstep(60.,520.,d));}
 // length of a view segment that lies in the standing sea (for sprites drawn after the water)
 float seaPath(vec3 a,vec3 b){vec3 d=b-a;float L=length(d);d/=L;float A=dot(d.xz,d.xz),B=dot(a.xz,d.xz),C=dot(a.xz,a.xz)-RS*RS;
   float y0=0.,y1=L;if(abs(d.y)>1e-4){float t=(SEA-a.y)/d.y;if(d.y>0.)y1=min(y1,t);else y0=max(y0,t);}else if(a.y>SEA)return 0.;
@@ -165,8 +169,8 @@ vec3 lamps(vec3 p,vec3 n){vec3 c=vec3(0.);for(int i=0;i<2;i++){float r=uLamp[i].
 vec3 shade(vec3 alb,vec3 n,vec3 p,float ao,float wrap,float tr,float sp,float gl){
   alb=max(mix(vec3(lum(alb)),alb,uSC.y),vec3(.002));
   vec3 v=normalize(uCam-p);float nl=dot(n,uSun);float vis=gVis>=0.?gVis:sunVis(p,n);vec3 ss=seaSun(p);vec3 S=uSunC*ss;float t=cel(max((nl+wrap)/(1.+wrap),0.)*vis);
-  vec3 A=ambient(n)*mix(vec3(1.),vec3(1.10,1.06,.66),tr*.75)*uSA.y*mix(1.,mix(.55,1.,ao),mix(1.,1.35,uSB.z))*mix(vec3(1.),ss,.85);{vec3 fp=(p-uPlayer)/uHS-vec3(0.,.25,0.);float fd=dot(fp,fp);if(fd<5.)A*=mix(.42,1.,smoothstep(.0,2.1,sqrt(fd)));}float sh=1.-t;
-  vec3 c=mix(alb,alb.bgr*vec3(.6,.7,1.)*.5+alb*.62,.30*sh*uSA.z)*A*mix(vec3(1.),mix(vec3(.80,.92,1.22),vec3(1.),t),uSA.z)+alb*S*t;
+  vec3 A=ambient(n)*mix(vec3(1.),vec3(1.10,1.06,.66),tr*.75)*uSA.y*mix(1.,mix(.55,1.,ao),mix(1.,1.35,uSB.z))*mix(vec3(1.),ss,.85);float uw=sat(1.15-ss.r*1.2);A=mix(A,dot(A,vec3(.25,.5,.25))*vec3(.80,1.18,.98),uw*.8);{vec3 fp=(p-uPlayer)/uHS-vec3(0.,.25,0.);float fd=dot(fp,fp);if(fd<5.)A*=mix(.42,1.,smoothstep(.0,2.1,sqrt(fd)));}float sh=1.-t;
+  vec3 c=mix(alb,alb.bgr*vec3(.6,.7,1.)*.5+alb*.62,.30*sh*uSA.z*(1.-uw))*A*mix(vec3(1.),mix(vec3(.80,.92,1.22),vec3(1.),t),uSA.z*(1.-uw))+alb*S*t;
   c+=alb*S*vec3(.10,.12,.07)*sat(.5-n.y*.5)*(1.-uSB.x); // light bounced up from the ground
   c+=alb*S*vis*tr*uSC.z*(smoothstep(.55,.95,dot(-v,uSun))*.55+.20*sat(.4-nl));
   vec3 hv=normalize(v+uSun);float nh=sat(dot(n,hv));c+=S*vis*sp*mix(pow(nh,gl)*.8,smoothstep(.42,.58,pow(nh,gl)),uSB.x)*step(0.,nl);

@@ -21,7 +21,7 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | Right mouse | Gaze at the nearest giant |
 | R, then left mouse, then G | Hold time still, throw a light, go to it, in flight or where it struck |
 | F | Call out. Something may answer |
-| L | Another way of painting the world, twelve in all |
+| L | Another way of painting the world, thirteen in all |
 | T | Sliders for camera, size and look |
 | J, Esc | Journal, pause menu |
 
@@ -56,6 +56,7 @@ Then go to http://localhost:8000/.
 
 - Engine: [three.js](https://threejs.org) 0.180 (MIT), loaded from jsDelivr.
 - Water: waves, sun glitter and light on the lake bed are adapted from [Sierra Water by Rehan](https://patch.gg/rehan/sierra-water) (MIT, see `licenses/sierra-water.txt`). Foam texture `tex/froth.webp` by Rehan, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Sea: dolphins, sardines, crystal jellies, the light nets, the mirror under the surface and the splashes are adapted from [Atoll: Outer Reef](https://github.com/gianfrancobarone/atoll-outer-reef) by Maksymilian Dendura and Gianfranco Barone (MIT, see `licenses/atoll-outer-reef.txt`), a fork of [Abyssal Garden](https://github.com/Noniv/abyssal-garden) by Noniv (MIT).
 - Trees: grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT), which also supplied the leaf sprigs.
 - Rock and ground scans: Rock 023 and Ground 037 from [ambientCG](https://ambientcg.com) (CC0). Bark: [Poly Haven](https://polyhaven.com) (CC0). Details in `licenses/materials.txt`.
 - The hero is sculpted for this game from distance fields by a script; coat, scarf and wings are simulated cloth and shaders.
