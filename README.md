@@ -11,16 +11,32 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 
 | Key | Action |
 | --- | --- |
-| W A S D (Z Q S D on AZERTY) | Move |
-| Shift | Tap: burst, twice before it needs the ground. Hold: sprint, surge in the air, race underwater, skate on water |
-| Space | Tap: jump, again in the air, hold in the air to glide. Hold on the ground, then let go: thrown into the sky. Let go just as it peaks for more |
-| C | High up: fall like a comet, steer with the view. Space as you land throws you back up, Space before you land pulls out into a glide. Running: slide. In water: down |
-| Left mouse | Hold, aim, release: great leap |
+| W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb |
+| Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground, on wings, in water. In a jump: a burst. On a wall: climb faster |
+| Space | Tap: jump, again in the air, hold in the air to glide. Hold on the ground, then let go: thrown into the sky. Let go just as it peaks for more. On a wall: lunge up, or jump off |
+| E or left mouse | Your power |
+| Tab | Hold, lean towards another power, let go. Or press 1 to 8 |
+| C | High up: fall like a comet, steer with the view. Space as you land throws you back up, Space before you land pulls out into a glide. Running: slide. On a wall: let go. In water: down |
+| Falling | Look down and hold forward: head first. Hold back: brake. Sideways: steer |
 | Right mouse | Gaze at the nearest giant |
-| R, then left mouse, then G | Hold time still, fire a light, go to where it struck |
+| R, then left mouse, then G | Hold time still, throw a light, go to it, in flight or where it struck |
 | F | Call out. Something may answer |
+| L | Another way of painting the world, twelve in all |
 | T | Sliders for camera, size and look |
-| Esc | Pause menu |
+| J, Esc | Journal, pause menu |
+
+### Powers
+
+1. **Great Leap**: hold, aim, let go.
+2. **Light Step**: throw a light, press again and you are where it is, even while it flies.
+3. **Falling Star**: up through the clouds, choose a place, come down on it.
+4. **Red Thread**: catch hold of anything in sight and be thrown past it.
+5. **Gale Line**: one straight line, there before the wind is.
+6. **Held Breath**: the world stops, you do not.
+7. **Rising Wind**: call up a column of wind.
+8. **Rebound**: for a while, every fall throws you back higher.
+
+*Calmer camera* in the pause menu turns off the flashes of ink, the cuts and most of the shake.
 
 Three roads of wind cross the valley. Fly into one and it carries you.
 
@@ -43,5 +59,8 @@ Then go to http://localhost:8000/.
 - Trees: grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT), which also supplied the leaf sprigs.
 - Rock and ground scans: Rock 023 and Ground 037 from [ambientCG](https://ambientcg.com) (CC0). Bark: [Poly Haven](https://polyhaven.com) (CC0). Details in `licenses/materials.txt`.
 - The hero is sculpted for this game from distance fields by a script; coat, scarf and wings are simulated cloth and shaders.
+- Clouds: six shapes sculpted and lit offline by a script of this project (`tex/cloud_*.webp`), drawn by sphere tracing a distance field, an idea taken from Guerrilla's talks on Nubis Cubed (A. Schneider, 2023). No code or data from there.
+- Painted looks: an anisotropic Kuwahara filter written after the papers by Kyprianidis, Kang, Doellner and Semmo (2009, 2010).
+- Falling Star owes its scale and staging to the Nadir spell in [Small Magic](https://patch.gg/) on Patch. It was studied, nothing from it is used here.
 - Sharpening step: after RCAS from AMD FidelityFX Super Resolution 1 (MIT).
 - Fonts: Marcellus and Figtree (SIL Open Font License), from Google Fonts.

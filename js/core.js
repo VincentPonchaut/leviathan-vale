@@ -19,8 +19,9 @@ export const G = {
   uShM: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
   // style controls: A cel, ambient, cool shadow, gloss | B flatness, detail, contact shade, rim | C drawn lines, saturation, translucency, haze
   uSA: { value: new THREE.Vector4(1, 1, 1, 0) }, uSB: { value: new THREE.Vector4(1, 0, 0, 1) }, uSC: { value: new THREE.Vector4(1, 1, 1, 1) },
-  uHz: { value: new THREE.Vector4(.27, .60, 1.20, .62) }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uSeaL: { value: new THREE.Vector3(1, 1, 1) }, uPfL: { value: new THREE.Vector3(1.85, 1.84, 1.80) }, uPfS: { value: new THREE.Vector3(.80, 1.08, 1.62) },
+  uHz: { value: new THREE.Vector4(.27, .60, 1.20, .62) }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uTex: { value: 1 }, uSkyT: { value: new THREE.Vector3(1, 1, 1) }, uSeaL: { value: new THREE.Vector3(1, 1, 1) }, uPfL: { value: new THREE.Vector3(1.85, 1.84, 1.80) }, uPfS: { value: new THREE.Vector3(.80, 1.08, 1.62) },
   uSkyC: { value: [[.012,.085,.46],[.050,.300,.98],[.42,.86,1.30],[.42,.72,1.36],[.60,.92,1.52],[1.12,1.38,1.80],[2.35,2.28,2.15],[1,.86,.62]].map(a => new THREE.Vector3(...a)) }, uSkyP: { value: new THREE.Vector4(1, 1, 1, 0) }, uFoL: { value: new THREE.Vector3(1, 1, 1) },
+  uCl: { value: null }, uCn: { value: null }, uCloT: { value: null }, uCloM4: { value: new THREE.Matrix4() }, uCloL: { value: new THREE.Vector3(2.34, 2.44, 2.48) }, uCloM: { value: new THREE.Vector3(1.14, 1.36, 1.80) }, uCloS: { value: new THREE.Vector3(.60, .80, 1.32) }, uCloD: { value: new THREE.Vector3(.25, .42, .84) }, uSkyB: { value: null },
   uLamp: { value: [0, 1].map(() => new THREE.Vector4(0, -1e4, 0, 0)) }, uLampC: { value: [0, 1].map(() => new THREE.Vector3(1, 1, 1)) }, uHS: { value: .18 }, uShN: { value: new THREE.Vector2(.035, .0005) }, uMatC: { value: null }, uMatD: { value: null }, uLeafC: { value: null }, uImpA: { value: null }, uImpB: { value: null }, uGH: { value: null }, uGHo: { value: new THREE.Vector4(0, 0, 64, 0) }, uSh4: { value: null }, uShG: { value: new THREE.Matrix4() }, uJit: { value: 0 }, uMip: { value: 1 }, uMv: { value: 0 }, uNight: { value: 0 }, uCity: { value: 0 }, uFld: { value: null }, uFldP: { value: new THREE.Vector4(14, 0, 0, 0) }, uScar: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -9999, 0, 0)) }, uScarT: { value: new THREE.Vector4(99, 99, 99, 99) }, uBlow: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSlow: { value: 0 }, uGaze: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrass: { value: 1 }, uMist: { value: 1 }, uWave: { value: 1 },
   uPulse: { value: new THREE.Vector4(0, 0, 0, -1) }, uPulseA: { value: 0 }
 };
@@ -33,7 +34,7 @@ precision highp float; precision highp int; precision highp sampler2D; precision
 #define DOM ${DOM.toFixed(1)}
 #define CELL ${CELL}
 #define PI 3.14159265
-uniform vec2 uShN; uniform float uSlow; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
+uniform vec2 uShN; uniform float uSlow, uTex; uniform vec3 uSkyT; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
 uniform sampler2D uNoise, uWater, uSky, uH, uNrm, uLeaf, uLeaf2, uMask, uPool, uDet; uniform sampler3D uVol;
 uniform sampler2DShadow uSh0, uSh1, uSh2, uSh3, uSh4; uniform mat4 uShM[4], uShG; uniform sampler2DArray uMatC, uMatD; uniform sampler2D uLeafC, uGH; uniform vec4 uGHo; uniform float uJit,uMip,uMv; uniform float uNight,uCity; uniform vec4 uLamp[2]; uniform vec3 uLampC[2]; uniform sampler2D uFld; uniform vec4 uFldP,uScar[4],uScarT,uBlow[2];
 vec2 octE(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 e=n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return e*.5+.5;}
@@ -81,7 +82,7 @@ float seaPath(vec3 a,vec3 b){vec3 d=b-a;float L=length(d);d/=L;float A=dot(d.xz,
 // ---- sky lookup and air
 vec2 skyUV(vec3 d){return vec2(atan(d.z,d.x)/(2.*PI)+.5,pow(asin(clamp(d.y,0.,1.))/(PI*.5),.7));}
 vec3 nightSky(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.045,.105,.200),vec3(.005,.011,.045),pow(y,.45));c+=vec3(.16,.07,.03)*exp(-y*11.)*.30;float b=exp(-sq(dot(d,vec3(.500,.350,.792))*3.4));vec2 u=skyUV(d);float m=textureLod(uNoise,u*vec2(3.,1.2)+.2,1.).r*.6+textureLod(uNoise,u*vec2(9.,4.),1.).b*.4;c+=mix(vec3(.05,.08,.17),vec3(.15,.09,.14),m)*b*smoothstep(.34,.72,m);return c;}
-vec3 sky(vec3 d,float lod){d.y=abs(d.y);vec3 c=textureLod(uSky,skyUV(d),lod+1.).rgb;return uNight>0.?mix(c,nightSky(d),uNight):c;}
+vec3 sky(vec3 d,float lod){d.y=abs(d.y);vec3 c=textureLod(uSky,skyUV(d),lod+1.).rgb*uSkyT;return uNight>0.?mix(c,nightSky(d),uNight):c;}
 vec3 airCol(vec3 rd){vec3 d=normalize(vec3(rd.x,max(rd.y,.0)*.4+.05,rd.z));float s=pow(sat(dot(rd,uSun)*.5+.5),6.);
   return mix(mix(textureLod(uSky,skyUV(d),7.).rgb,vec3(.030,.066,.135),uNight),uHz.rgb,uHz.w)+uSunC*vec3(.19,.165,.135)*s*.5;}
 float airTau(float y0,float dy,float L){ // integral of density along a segment
@@ -90,7 +91,7 @@ float airTau(float y0,float dy,float L){ // integral of density along a segment
 vec3 air(vec3 c,vec3 p0,vec3 rd,float L,float lit){vec3 T=exp(-airTau(p0.y,rd.y,L)*vec3(.60,.88,1.22));return c*T+airCol(rd)*mix(.62,1.,lit)*(1.-T);}
 
 // ---- sun shadows, three cascades + drifting cloud shade
-float cloudSh(vec2 p){return mix(.52,1.,smoothstep(.36,.56,textureLod(uNoise,(p+uTime*vec2(9.,5.))/5200.,0.).r));}
+uniform sampler2D uCloT; uniform mat4 uCloM4; float cloudSh(vec3 p){vec2 u=(uCloM4*vec4(p,1.)).xy;return texture(uCloT,u).r;}
 float inC(vec3 c){vec3 a=abs(c-.5);return smoothstep(.49,.44,max(a.x,max(a.y,a.z)));}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 // the valley's own shadow never changes; the giants have a map to themselves
@@ -99,9 +100,9 @@ float taps(sampler2DShadow m,vec3 c,float r,float an){vec2 a=vec2(cos(an),sin(an
 float sunAt(vec3 p,vec3 n,float an){float s=farSh(p+n*3.);vec3 c1=(uShM[1]*vec4(p+n*.16,1.)).xyz,c2=(uShM[2]*vec4(p+n*.9,1.)).xyz;float w1=inC(c1),w2=inC(c2);
   if(w2>0.&&w1<1.)s=min(s,mix(1.,taps(uSh2,c2-vec3(0.,0.,.0007),.0008,an),w2));else if(w2>0.)s=min(s,texture(uSh2,c2-vec3(0.,0.,.0016)));
   if(w1>0.)s=min(s,mix(1.,taps(uSh1,c1-vec3(0.,0.,.0005),.0009,an),w1));
-  vec3 c0=(uShM[0]*vec4(p+n*uShN.x,1.)).xyz;float w0=inC(c0);if(w0>0.)s=min(s,mix(1.,taps(uSh0,c0-vec3(0.,0.,uShN.y),.0012,an),w0));return cloudSh(p.xz)*s;}
+  vec3 c0=(uShM[0]*vec4(p+n*uShN.x,1.)).xyz;float w0=inC(c0);if(w0>0.)s=min(s,mix(1.,taps(uSh0,c0-vec3(0.,0.,uShN.y),.0012,an),w0));return cloudSh(p)*s;}
 // for whole plants: one steady value at each corner, so leaves never flicker
-float sunV(vec3 p){float s=farSh(p);vec3 c2=(uShM[2]*vec4(p,1.)).xyz;float w2=inC(c2);if(w2>0.)s=min(s,mix(1.,texture(uSh2,c2-vec3(0.,0.,.0022)),w2));return cloudSh(p.xz)*s;}
+float sunV(vec3 p){float s=farSh(p);vec3 c2=(uShM[2]*vec4(p,1.)).xyz;float w2=inC(c2);if(w2>0.)s=min(s,mix(1.,texture(uSh2,c2-vec3(0.,0.,.0022)),w2));return cloudSh(p)*s;}
 
 vec3 pulseGlow(vec3 p){if(uPulse.w<0.)return vec3(0.);float d=distance(p,uPulse.xyz)-uPulse.w;
   float b=exp(-d*d/(20.+uPulse.w*uPulse.w*.0016))+.25*sat(1.+d/(uPulse.w*.35+1.))*step(d,0.);return vec3(.25,.95,1.)*b*uPulseA;}
@@ -144,7 +145,7 @@ vec4 scanSide(int l,vec3 p,vec3 n,float d,float r){vec3 dx=dFdx(p),dy=dFdy(p);ve
 // broad noise must not shape relief at arm's length, where its texels show as steps
 float fz(float per,float d){return smoothstep(per*.02,per*.13,d);}
 // a scan laid over any skin, bark or stone, at whatever distance you see it from
-vec3 grainL(int l,vec3 al,vec3 r,vec3 nr,float d,float k,inout float ht){vec4 t=scanSide(l,r,nr,d,dn());vec3 m=l==0?vec3(.279,.274,.264):l==2?vec3(.110,.105,.098):l==3?vec3(.124,.101,.056):vec3(.249,.195,.151);float q=dot(t.rgb/m,vec3(.333));gN*=k;return max(al*mix(vec3(1.),mix(vec3(q),t.rgb/m,.4)*mix(.62,1.25,t.a),k),0.);}
+vec3 grainL(int l,vec3 al,vec3 r,vec3 nr,float d,float k,inout float ht){vec4 t=scanSide(l,r,nr,d,dn());vec3 m=l==0?vec3(.279,.274,.264):l==2?vec3(.110,.105,.098):l==3?vec3(.124,.101,.056):vec3(.249,.195,.151);float q=dot(t.rgb/m,vec3(.333));k*=uTex;gN*=k;return max(al*mix(vec3(1.),mix(vec3(q),t.rgb/m,.4)*mix(.62,1.25,t.a),k),0.);}
 vec3 grain(vec3 al,vec3 r,vec3 nr,float d,float k,inout float ht){return grainL(0,al,r,nr,d,k*.8,ht);}
 // moss and turf up close: blades, clumps, dry tips, at the scale of someone 1.8 m tall
 vec3 turfG(vec3 al,vec2 p,vec2 dx,vec2 dy,float d,float m){vec2 rl;vec4 t=scan(1,p,dx,dy,d,dn(),rl);float l=dot(t.rgb,vec3(.3,.59,.11))/.234;vec3 g=al*mix(.38,1.60,sat(l*.36+t.a*.36-.12))*mix(vec3(1.),t.rgb/dot(t.rgb,vec3(.3333))*vec3(.723,.803,2.69),.38);float gu=textureLod(uNoise,(p-uTime*vec2(9.,5.))/61.,0.).r;g*=1.+.55*smoothstep(4.,30.,d)*(smoothstep(.40,.62,gu)-.35); // gusts running over the far meadows
