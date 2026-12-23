@@ -55,6 +55,9 @@ export class Sound {
   whistle(d) { this.on(t => { const g = clamp(26 / (d + 60), .02, .22); for (let i = 0, q = 0; i < 9; i++) { this.noise(t + q, .012, g * .5, 7000, 5200, 'bandpass', .4, 5); q += .10 * .84 ** i; } for (let i = 0; i < 2; i++) { const f = 1900 + Math.random() * 1500; this.tone(f, t + .5 + i * .55, .45, g * .22, 'sine', this.lp, 1.4, f * (Math.random() < .5 ? 1.7 : .62)); } }); }
   hand() { this.on(t => this.noise(t, .07, .07, 1600 + Math.random() * 700, 500, 'bandpass', .05)); }
   // into a cloud, and out again
+  // too much of it, and then all of it at once
+  dread() { this.on(t => { this.tone(55, t, 2.6, .30, 'sawtooth', this.lp, .8, 38); this.tone(58.3, t, 2.6, .22, 'sawtooth', this.lp, .8, 36); this.noise(t, 2.2, .35, 90, 900, 'lowpass', .8, 2); this.tone(932, t + .05, 1.6, .035, 'sawtooth', this.lp, 1.2, 466); }); }
+  unleash(k) { this.on(t => { this.noise(t, .05, .9, 9000, 3000, 'highpass', .1); this.tone(110, t + .03, 1.8, .7 + .3 * k, 'sine', this.out, .7, 20); this.tone(46, t + .03, 2.4, .5, 'sawtooth', this.lp, .8, 23); this.noise(t + .03, 2.2, .7, 5200, 60, 'lowpass', .9); this.chord(t + .06, [73.4, 103.8, 146.8, 207.7, 311.1], 2.6, .5 * k, 'sawtooth', 1800); }); }
   cloud(into, k) { this.on(t => { this.noise(t, into ? 1.1 : .8, .10 + .30 * k, into ? 2600 : 500, into ? 260 : 3800, 'lowpass', .25, .6); if (!into) this.chord(t + .05, [587.3, 880, 1174.7], 1.1, .05 + .05 * k); }); }
   pip() { if (!this.ok) return; this.tone(1568, this.c.currentTime, .16, .018, 'sine', this.lp, .5); }
   slide() { if (!this.ok) return; this.noise(this.c.currentTime, .7, .22, 1400, 500, 'bandpass', .2); }

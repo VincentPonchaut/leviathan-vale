@@ -17,7 +17,7 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | E | Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher |
 | C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
 | Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
-| Left mouse or F | Your power. Hold as long as you like: nothing happens until you let go. C while you hold: never mind |
+| Left mouse or F | Your power. Hold as long as you like: nothing happens until you let go. Shift while you hold, with this, E, C or a gathered jump: far more than you should. C: never mind |
 | Tab | Hold, lean towards another power, let go. Or press 1 to 8 |
 | Falling | Look down and hold forward: head first. Hold back: brake. Sideways: steer |
 | Q (A on AZERTY) | Gaze at the nearest giant |
@@ -35,10 +35,12 @@ All of them gather for as long as you hold the key, and act when you let go. The
 2. **Light Step**: hold, aim, let go: a light flies. Hold again (it slows down), let go: you are where it is, even in flight.
 3. **Falling Star**: hold and let go: up through the clouds. Look for a place as long as you like, press and let go: down on it.
 4. **Drawn Way**: press the key and a point of light appears. Carry it anywhere, then hold the left mouse button to draw a line over the land, however far, even on the face of the standing sea. Let go and you are running along it. While the key is still down you can draw again. C, the right button or walking away: never mind.
-5. **Red Thread**: hold, and tie a thread to anything in sight; a dotted line shows how it will throw you. Let go: it hurls you there, and past it. Hold again on the way to tie the next one.
+5. **Red Thread**: hold, and tie a thread to anything in sight. Let go and you ride it like a rail to the end, whatever is in between; tied to the open sky it goes on until you press a key. Hold again on the way to tie the next one, Space jumps off.
 6. **Held Breath**: the world stops, you do not.
 7. **Rising Wind**: a column of wind.
 8. **Rebound**: for a while, every fall throws you back higher.
+
+On the back of a giant the view steps back so you can see whose back it is (slider *Step back on a giant*, key T).
 
 *Calmer camera* in the pause menu turns off the flashes of ink, the cuts and most of the shake.
 
