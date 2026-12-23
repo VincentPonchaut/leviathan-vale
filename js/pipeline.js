@@ -229,9 +229,9 @@ void main(){ivec2 S=textureSize(tCur,0);vec2 R0=vec2(S),p=vU*R0+uJ;ivec2 c=ivec2
   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ivec2 t=clamp(c+ivec2(i,j),ivec2(0),S-1);vec4 s=texelFetch(tCur,t,0);if(bad(s))s=vec4(.3,.4,.5,6e4);vec3 y=enc(max(s.rgb,0.));vec2 d=vec2(c+ivec2(i,j))+.5-p;float dd=dot(d,d),w=exp(-dd*K),w2=exp(-dd*1.25);sum+=y*w;ws+=w;soft+=y*w2;wt+=w2;best=max(best,w);m+=y;q+=y*y;lo=min(lo,y);hi=max(hi,y);if(abs(s.a)<zd){zd=abs(s.a);zc=t;wet=step(s.a,0.);}}
   vec3 cur=sum/ws;m/=9.;vec3 sg=sqrt(max(q/9.-m*m,0.));
   vec2 uz=(vec2(zc)+.5)/R0;vec3 P=rayDir(uz)*zd;int id=int(texelFetch(tN,zc,0).b*255.+.5);if(wet>.5)id=0;vec4 h=uPV*(uMo[id]*vec4(P,1.));vec2 mv=h.xy/h.w*.5+.5-(uz-uJ/R0);vec2 u=vU+mv;
-  float n=0.;vec3 H=cur;if(uReset<.5&&h.w>0.&&all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.)))){vec4 hh=hist(u);if(bad(hh)){hh=vec4(cur,0.);}else n=min(textureLod(tHi,u,0.).a,24.);float px=length(mv*vec2(textureSize(tHi,0)));float still=1.-sat(px*1.5);
-    vec3 y=hh.rgb,ex=sg*mix(1.15,1.9,still)+.0015;vec3 a=max(m-ex,mix(lo,m-ex,still)),b=min(m+ex,mix(hi,m+ex,still));vec3 ce=.5*(a+b),he=.5*(b-a)+1e-4,v=y-ce;vec3 r=abs(v/he);float k=max(r.x,max(r.y,r.z));if(k>1.){y=ce+v/k;n*=mix(1.,.30,sat((k-1.)*.6));}
-    H=y;n=min(n,mix(mix(9.,16.,still),4.,wet*.8));}
+  float n=0.;vec3 H=cur;if(uReset<.5&&h.w>0.&&all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.)))){vec4 hh=hist(u);if(bad(hh)){hh=vec4(cur,0.);}else n=min(textureLod(tHi,u,0.).a,24.);float px=length(mv*vec2(textureSize(tHi,0)));float still=1.-sat(px*1.5),fa=smoothstep(700.,3200.,zd)*(1.-wet);
+    vec3 y=hh.rgb,ex=sg*mix(mix(1.15,1.75,fa),1.9,still)+.0015;vec3 a=max(m-ex,mix(lo,m-ex,still)),b=min(m+ex,mix(hi,m+ex,still));vec3 ce=.5*(a+b),he=.5*(b-a)+1e-4,v=y-ce;vec3 r=abs(v/he);float k=max(r.x,max(r.y,r.z));if(k>1.){y=ce+v/k;n*=mix(1.,.30,sat((k-1.)*.6));}
+    H=y;n=min(n,mix(mix(mix(9.,15.,fa),mix(16.,22.,fa),still),4.,wet*.8));}
   cur=mix(soft/wt,cur,sat(n*.22)); // little to go on yet: prefer smooth to blocky
   float conf=max(best,.06);float al=conf/(n+conf);o=vec4(mix(H,cur,al),min(n+conf,24.));if(bad(o))o=vec4(bad(vec4(cur,0.))?vec3(.3,0.,0.):cur,.1);}`;
 
