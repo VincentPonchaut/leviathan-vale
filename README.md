@@ -12,8 +12,8 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | Key | Action |
 | --- | --- |
 | W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb, bounding from hold to hold |
-| Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground, on wings, in water. In a jump: a burst. On a wall, held: he tears up it in wild bounds |
-| Space | Jump, again in the air, hold to open your wings. Hold on the ground to gather force, for as long as you like, and let go. On a wall: leap up it, and again just as his hands catch to go further each time; holding back, jump off. Running: jump again just as you land, and each skip is faster |
+| Shift | Each tap is one gear faster, five in all, for as long as you keep moving: on the ground and in water. On wings a ring closes on you once a beat: tap as it closes for the next note of a tune and the next speed, ten in all; miss and you only dash. In a jump: a burst. On a wall, held: he tears up it in wild bounds |
+| Space | Jump, again in the air, hold to open your wings. Fast and low he follows the land and the water by himself, up cliffs and round towers; let go, look down or hold C to come in. Hold on the ground to gather force, for as long as you like, and let go. On a wall: leap up it, and again just as his hands catch to go further each time; holding back, jump off. Running: jump again just as you land, and each skip is faster |
 | E | Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher |
 | C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
 | Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
@@ -25,7 +25,8 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | R, then left mouse, then G | Hold time still: all speed is gone at once. Throw a light (it leaves when you let go of the button), go to it, in flight or where it struck. Space on the way: hurry |
 | B | Call out. Something may answer |
 | L | Another way of painting the world, thirteen in all |
-| T | Sliders for camera, size, look, running speed, flying speed and weight |
+| T | Sliders for camera, size, look, running speed (40 to 4,000 %), flying speed, weight, how far time is slowed, how many clouds and how many birds |
+| Backspace | Everything that was cut is whole again |
 | J, Esc | Journal, pause menu |
 
 ### Powers
@@ -46,7 +47,7 @@ On the back of a giant the view steps back so you can see whose back it is (slid
 
 ### In tune
 
-What the blade is pointed at hums, and two lights run in along the line. Let go as they meet and the cut is *in tune*: it goes as far as the eye, through towers, pillars, mountains, clouds and sky, and leaves the land unhurt. Off the beat it is only strength and reaches what is in front of him. With Shift it opens everything as well, and leaves it burnt. Being in tune is kept: a light grows in his chest, the music fills out, birds and fish come along, and he begins to remember who he was. Taking with Shift puts it out again. The slider *Forgiving timing* (key T) sets how close to the beat counts.
+What the blade is pointed at hums, and two lights run in along the line. Let go as they meet and the cut is *in tune*: it goes as far as the eye, through towers, pillars, mountains, clouds and sky, and leaves the land unhurt. Off the beat it is only strength and reaches what is in front of him. With Shift it opens everything as well, and leaves it burnt. Being in tune is kept: a light grows in his chest, the music fills out, birds and fish come along, and he begins to remember who he was. Taking with Shift puts it out again. The same ring closes on him while he gathers a jump, `E`, `C` or a power: let go on the beat and it does far more. The note of a cut comes from its angle, high for the steep ones and lower for what is large. The slider *Forgiving timing* (key T) sets how close to the beat counts.
 
 The world is calm, and stays calm. Only what is done with Shift held is heard, and after enough of it a swarm comes: rags of dark with one eye each, which circle, dart, cling to him and, when there are many, take a shape. They cannot kill him; too many of them carry him back to where it was last quiet. The blade, bursts, wind and hard landings scatter them, and without more chaos they lose interest. *The dark answers* in the pause menu turns them off; sliders (key T, *The dark*) set how soon they come, how many, how fierce, how large, how loud and how long they stay.
 
@@ -80,7 +81,8 @@ Then go to http://localhost:8000/.
 - Trees: grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT), which also supplied the leaf sprigs.
 - Rock and ground scans: Rock 023 and Ground 037 from [ambientCG](https://ambientcg.com) (CC0). Bark: [Poly Haven](https://polyhaven.com) (CC0). Details in `licenses/materials.txt`.
 - The swarm (`js/swarm.js`): up to 280 creatures in one draw call, steered as one body with a target place for each; their eyes follow him.
-- The blade (`js/katana.js`, `js/cuts.js`, `js/wave.js`, `js/marks.js`): a great cut is one plane through the eye and the middle of the picture, so it lands exactly on the line he aimed with. The same few numbers open the ground (in the height function that both the shaders and the hero's feet read), part the sea and the lake, slit clouds and sky and fell the trees. Towers are lifted out of the city's one drawing and topple; pillars and peaks lose their tops (`js/pillars.js`). Everything heals after a little more than a minute.
+- The blade (`js/katana.js`, `js/cuts.js`, `js/wave.js`, `js/marks.js`): a great cut is one plane through the eye and the middle of the picture, so it lands exactly on the line he aimed with. The same few numbers open the ground (in the height function that both the shaders and the hero's feet read), part the sea and the lake, slit clouds and sky and fell the trees. What it cuts comes apart (`js/parting.js`): buildings, arches, islands, ribs, pillars, the top of the great tower. The pieces are solid while they fall and after (`js/debris.js`): he can ride one down. Everything heals after a little more than a minute.
+- The notes (`js/music.js`): one instrument for the blade, the wings, the jumps and the thread.
 - Meridian (`js/titan.js`): one turned shape for twelve limbs, two-bone legs that are planted and stay planted, and a back that is the same sheet for the eye and for the feet.
 - The seas (`js/reef.js`): planted square by square round the eye, the same every time you return; shoals, rays, ribbon fish and jellies are moved on the graphics card. Birds: `js/flocks.js`.
 - The hero is a body of smoke: soft volumes on a skeleton, walked through ray by ray (`js/fog.js`). A simple sculpted body behind it only casts his shadow and feeds the afterimages. The wings are a shader.
