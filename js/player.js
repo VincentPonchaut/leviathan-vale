@@ -43,6 +43,8 @@ export class Player {
   // stretch when he lets go, squash when he lands; a spring carries it on
   pull(v) { this.sqV += v; }
   shift(ml) { if (this.gear < 5) this.gear++; this.gearT = 0; this.ev.gear = this.gear; this.kick = Math.max(this.kick, 5 + this.gear * 3.4); this.rub = Math.max(this.rub, .35 + .13 * this.gear); this.pull(3.2 + this.gear * .9); this.coil = .001; }
+  // everything he had is gone at once: no way, no speed, no fall
+  halt() { this.vel.set(0, 0, 0); this.gear = 0; this.dashT = 0; this.boost = 0; this.blast = 0; this.flow = 0; this.spd = 0; this.kick = 0; this.thread = null; if (this.mode === 'star' || this.mode === 'comet' || this.mode === 'glide') { this.mode = 'air'; this.starM = null; this.air = .2; } }
   level(p) { const l = Math.hypot(p.x, p.z) > R ? SEA : LAKE; return this.cuts?.n0 && this.cuts.dry(p, l) ? Math.min(l, H(p.x, p.z) - 9) : l; }
   wet(p) { return p.y + .36 * HU() < this.level(p) && p.y > H(p.x, p.z) - 3; }
   teleport(x, y, z, face) { this.tpN = (this.tpN || 0) + 1; this.starM = null; this.hang = null; this.jcOn = false; this.jc = this.dashT = this.cmL = this.heat = this.blast = 0; this.road = null; this.pos.set(x, y ?? H(x, z), z); this.vel.set(0, 0, 0); this.mode = y === undefined || y === null ? 'ground' : 'air'; this.on = null; this.camera?.snap(); if (face !== undefined) this.face = face; this.cloth.forEach(c => c.first = true); }
@@ -252,6 +254,8 @@ export class Camera {
   back() { return (this.bk || 0) + (this.bh2 || 0); }
   // the blow of a great cut goes through the hands that hold the camera; then they step back and up to see what it has done
   punch(k) { this.p.kick = Math.max(this.p.kick || 0, 9 * k); this.dipV = (this.dipV || 0) + 1.6 * k; }
+  pin() { this.pn = { p: this.cam.position.clone(), t: 0, d: .9, T: .5 }; }
+  unpin(d, T) { if (this.pn) { this.pn.d = Math.min(this.pn.d, this.pn.t + d); this.pn.T = T; } }
   behold(k, sec) { this.bh = { t: 0, k, sec, p0: this.pitch }; }
   update(dt, I, giants) {
     { const r = this.bh; if (r) { r.t += dt; const q = this.p; if (r.t > .6 && (q.mode !== 'ground' && Math.hypot(q.vel.x, q.vel.z) > 6 || q.mode === 'ground' && Math.hypot(q.vel.x, q.vel.z) > 2)) r.t += dt * 2; const f = ss(.10, 1.5, r.t) * (1 - ss(r.sec, r.sec + 1.7, r.t)); this.bh2 = 1.8 * r.k * f * (this.calm ? .5 : 1); if (this.idle > .1) this.pitch = damp(this.pitch, r.t < r.sec ? Math.min(r.p0, -.27) : r.p0, 1.5, dt); if (r.t > r.sec + 1.8) { this.bh = null; this.bh2 = 0; } } }
@@ -297,5 +301,5 @@ export class Camera {
     { const L = Math.hypot(C.x, C.z) > R ? SEA : LAKE, w = .16 * HU(); if (Math.abs(C.y - L) < w) C.y = L + (C.y > L ? w : -w); } // never straddle the water line
     if (this.shake > 0) { if (!this.calm && o.shake > 0) { this.shake = Math.min(this.shake, 1); const a = this.shake ** 1.6 * .062 * o.shake / 60 * Math.min(D, 3), t = (this.sht = (this.sht || 0) + dt) * 29; C.x += Math.sin(t) * a * .3; C.y += Math.abs(Math.sin(t * 1.3 + 1)) * a * .3; } this.shake = Math.max(0, this.shake - dt * 1.1); }
     this.roll = damp(this.roll, !this.calm && (m === 'glide' || m === 'ground' && this.fast > .25 || p.road) ? clamp(p.pose.roll * (m === 'ground' ? -.30 * this.fast : -.24), -.26, .26) * o.roll / 60 : 0, 4, dt); this.first = 0;
-    this.D1 = C.distanceTo(AX); c.position.copy(C); c.up.set(0, 1, 0); c.lookAt(PP.copy(C).add(this.dir)); if (this.roll) c.rotateZ(this.roll); if (c.view) c.clearViewOffset(); c.fov = fk; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+    { const r = this.pn; if (r) { r.t += dt; const k = 1 - ss(r.d, r.d + r.T, r.t); if (k <= 0 || r.p.distanceTo(C) > 60) this.pn = null; else C.lerp(r.p, k); } } this.D1 = C.distanceTo(AX); c.position.copy(C); c.up.set(0, 1, 0); c.lookAt(PP.copy(C).add(this.dir)); if (this.roll) c.rotateZ(this.roll); if (c.view) c.clearViewOffset(); c.fov = fk; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
 }

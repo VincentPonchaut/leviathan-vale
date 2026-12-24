@@ -20,7 +20,6 @@ export const POWERS = [
   { id: 'thread', n: 'Red Thread', d: 'Hold, and tie a thread to anything in sight. Let go: you ride it to the end, unless a key takes you off', i: 'M3 20c6 0 3-7 8-8s4 4 7 1 0-6 0-9M15 7l3-3 3 3' },
   { id: 'still', n: 'Held Breath', d: 'Hold and let go. The world stops, you do not. The longer you held, the longer it lasts', i: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 8.5v7M14.5 8.5v7' },
   { id: 'rise', n: 'Rising Wind', d: 'Hold and let go: a column of wind. The longer you held, the higher it goes', i: 'M6 21c8-1 12-3 12-5s-12-2-12-5 9-2 9-5-4-3-4-3M12 3l-2 2M12 3l2 2' },
-  { id: 'bounce', n: 'Rebound', d: 'Hold and let go. For a while, every fall throws you back higher', i: 'M3 20c1-6 3-8 4-8s2 3 3 8c1-10 3-16 5-16s4 6 5 12M2 21h20' },
 ];
 const V9 = V(0, 0, 0), EDGE = 1e9, UP = V(0, 1, 0), a = V(0, 0, 0), b = V(0, 0, 0), c0 = V(0, 0, 0), n0 = V(0, 0, 0);
 

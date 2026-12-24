@@ -24,7 +24,7 @@ export const G = {
   uCl: { value: null }, uCn: { value: null }, uCloT: { value: null }, uCloM4: { value: new THREE.Matrix4() }, uCloL: { value: new THREE.Vector3(2.34, 2.44, 2.48) }, uCloM: { value: new THREE.Vector3(1.14, 1.36, 1.80) }, uCloS: { value: new THREE.Vector3(.60, .80, 1.32) }, uCloD: { value: new THREE.Vector3(.25, .42, .84) }, uSkyB: { value: null },
   uLamp: { value: [0, 1].map(() => new THREE.Vector4(0, -1e4, 0, 0)) }, uLampC: { value: [0, 1].map(() => new THREE.Vector3(1, 1, 1)) }, uHS: { value: .18 }, uDo: { value: new THREE.Vector4(0, 0, DOM, CELL) }, uOut: { value: 0 }, uSpc: { value: 0 }, uCa0: { value: new THREE.Vector3() }, uCa1: { value: new THREE.Vector3() }, uDk: { value: 0 }, uHC: { value: null }, uFar0: { value: new THREE.Vector2(6400, 9200) }, uShN: { value: new THREE.Vector2(.035, .0005) }, uFs: { value: new THREE.Vector3(2600, 3300, 0) }, uMatC: { value: null }, uMatD: { value: null }, uLeafC: { value: null }, uImpA: { value: null }, uImpB: { value: null }, uGH: { value: null }, uGHo: { value: new THREE.Vector4(0, 0, 64, 0) }, uSh4: { value: null }, uShG: { value: new THREE.Matrix4() }, uJit: { value: 0 }, uMip: { value: 1 }, uMv: { value: 0 }, uNight: { value: 0 }, uCity: { value: 0 }, uFld: { value: null }, uFldP: { value: new THREE.Vector4(14, 0, 0, 0) }, uScar: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -9999, 0, 0)) }, uScarT: { value: new THREE.Vector4(99, 99, 99, 99) }, uMow: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uMowW: { value: new Float32Array(12) }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uCutT: { value: new THREE.Vector4(99, 99, 99, 99) }, uBlow: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSlow: { value: 0 }, uGaze: { value: new THREE.Vector4(0, 0, 0, 0) }, uGrass: { value: 1 }, uMist: { value: 1 }, uWave: { value: 1 },
   uPulse: { value: new THREE.Vector4(0, 0, 0, -1) }, uPulseA: { value: 0 },
-  kcn: { value: 0 }, ...Object.fromEntries(['kcO', 'kcD', 'kcX', 'kcN', 'kcP', 'kcQ'].map(n => [n, { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }])), kcE: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }
+  uHe: { value: new THREE.Vector4(0, 0, 0, 0) }, kcn: { value: 0 }, ...Object.fromEntries(['kcO', 'kcD', 'kcX', 'kcN', 'kcP', 'kcQ'].map(n => [n, { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }])), kcE: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }
 };
 
 export const LIB = /* glsl */`
@@ -61,15 +61,16 @@ vec2 uvH(vec2 xz){return (xz-uDo.xy)/uDo.z+.5;}
 // there), X across (w: half its width at the end), N its normal (w: how wide the wound gapes), P depth, front of the opening,
 // front of the cut, how far healed, Q speed of the opening, speed of the cut, width of the mark (below 0: chaos), a random number
 #define NKC 6
-uniform int kcn; uniform vec4 kcO[NKC],kcD[NKC],kcX[NKC],kcN[NKC],kcP[NKC],kcQ[NKC]; uniform vec3 kcE[NKC];
+uniform int kctn; uniform vec4 kcTa[4],kcTb[4]; uniform int kcn; uniform vec4 kcO[NKC],kcD[NKC],kcX[NKC],kcN[NKC],kcP[NKC],kcQ[NKC]; uniform vec3 kcE[NKC];
 float kcJag(float s,float W,float e){return 1.+.26*sin(s*1.7/W+e)+.13*sin(s*4.3/W+e*2.7);}
 float kcHalf(int i,float s){return kcD[i].w+(kcX[i].w-kcD[i].w)*s/kcO[i].w;}
 float kcOpen(int i,float s){return smoothstep(0.,1.,(kcP[i].y-s)/(30.+kcN[i].w*9.))*(1.-kcP[i].w);}
 float kcGap(int i,float s){float L=kcO[i].w,W=kcN[i].w;if(s<0.||s>=L||W<=0.)return 0.;float o=kcOpen(i,s);return o<=0.?0.:W*o*clamp((s-.4)/(.5+W*17.),0.,1.)*sqrt(1.-s/L)*kcJag(s,W,kcQ[i].w);}
+int kcKind(int i){return int(kcQ[i].w*.1);} // 0: only strength, 1: in tune, 2: chaos
 float gDep=0.; // how deep the ground has been cut here
-float gash(vec2 xz,float h){gDep=0.;for(int i=0;i<kcn;i++){float A=kcP[i].x;vec3 N=kcN[i].xyz;float nh=length(N.xz);if(A<=0.||nh<.3)continue;vec3 q=vec3(xz.x,h,xz.y)-kcO[i].xyz;float s=dot(q,kcD[i].xyz),x=dot(q,kcX[i].xyz)/kcHalf(i,s);if(abs(x)>=1.)continue;float g=kcGap(i,s);if(g<.01)continue;float d=abs(dot(q,N))/nh/g;if(d<1.)gDep=max(gDep,A*g/kcN[i].w*min(1.,(1.-d)*1.6)*(1.-x*x*x*x));}return h-gDep;}
+float gash(vec2 xz,float h){gDep=0.;for(int i=0;i<kcn;i++){float A=kcP[i].x;vec3 N=kcN[i].xyz;float nh=length(N.xz);if(A<=0.||nh<.3)continue;vec3 q=vec3(xz.x,h,xz.y)-kcO[i].xyz;float s=dot(q,kcD[i].xyz),x=dot(q,kcX[i].xyz)/kcHalf(i,s);if(abs(x)>=1.)continue;float g=kcGap(i,s);if(g<.01)continue;float d=abs(dot(q,N))/nh/g;if(d<1.)gDep=max(gDep,A*g/kcN[i].w*min(1.,(1.-d)*1.6)*(1.-x*x*x*x));}h-=gDep;for(int i=0;i<kctn;i++){vec2 e=xz-kcTa[i].xy;if(dot(e,e)>kcTa[i].z*kcTa[i].z)continue;float p=max(kcTa[i].w,(kcTb[i].w-dot(kcTb[i].xz,xz))/kcTb[i].y);if(p<h){gDep=max(gDep,min(3.,h-p));h=p;}}return h;}
 // what is left of a cloud at r (seen from the eye): 0 where the cut went through and the air stands open. rim: beside it
-float kcAir(vec3 r,out float rim){float a=1.;rim=0.;for(int i=0;i<kcn;i++){if(kcN[i].w<=0.)continue;vec3 q=r-kcE[i];float s=dot(q,kcD[i].xyz);if(s<0.||s>kcP[i].y*9.)continue;float x=abs(dot(q,kcX[i].xyz))/(s*3.+kcD[i].w*3.);if(x>=1.)continue;float W=kcN[i].w,g=(W*2.+s*.042*min(1.,W*.2))*(1.-kcP[i].w)*(1.-x*x)*smoothstep(0.,1.,(kcP[i].y*9.-s)/(400.+s))*kcJag(s*.003+x*5.,1.,kcQ[i].w);if(g<.05)continue;float d=abs(dot(q,kcN[i].xyz))/g;a=min(a,smoothstep(.72,1.12,d));rim=max(rim,smoothstep(.70,1.05,d)*smoothstep(2.1,1.1,d));}return a;}
+float kcAir(vec3 r,out float rim){float a=1.;rim=0.;for(int i=0;i<kcn;i++){if(kcN[i].w<=0.||kcQ[i].w<10.)continue;vec3 q=r-kcE[i];float s=dot(q,kcD[i].xyz);if(s<0.||s>kcP[i].y*9.)continue;float x=abs(dot(q,kcX[i].xyz))/(s*3.+kcD[i].w*3.);if(x>=1.)continue;float W=kcN[i].w,g=(W*2.+s*.042*min(1.,W*.2))*(1.-kcP[i].w)*(1.-x*x)*smoothstep(0.,1.,(kcP[i].y*9.-s)/(400.+s))*kcJag(s*.003+x*5.,1.,kcQ[i].w);if(g<.05)continue;float d=abs(dot(q,kcN[i].xyz))/g;a=min(a,smoothstep(.72,1.12,d));rim=max(rim,smoothstep(.70,1.05,d)*smoothstep(2.1,1.1,d));}return a;}
 float hAt(vec2 xz){vec2 t=uvH(xz)*2048.;if(uOut<1.5)t=clamp(t,vec2(1.),vec2(2045.));else t=mod(t,2048.);ivec2 i=ivec2(t);vec2 f=t-vec2(i),g=1.-f;vec2 f2=f*f,f3=f2*f;
   vec4 X=vec4(g.x*g.x*g.x,4.-6.*f2.x+3.*f3.x,1.+3.*f.x+3.*f2.x-3.*f3.x,f3.x)/6.,Z=vec4(g.y*g.y*g.y,4.-6.*f2.y+3.*f3.y,1.+3.*f.y+3.*f2.y-3.*f3.y,f3.y)/6.;float h=0.;
   for(int j=0;j<4;j++){ivec2 q=i+ivec2(-1,j-1);h+=Z[j]*(X.x*texelFetch(uH,q&2047,0).r+X.y*texelFetch(uH,(q+ivec2(1,0))&2047,0).r+X.z*texelFetch(uH,(q+ivec2(2,0))&2047,0).r+X.w*texelFetch(uH,(q+ivec2(3,0))&2047,0).r);}
@@ -81,16 +82,16 @@ bool inSea(vec3 p){return p.y<SEA&&dot(p.xz,p.xz)>RS*RS;}
 const vec3 KV=vec3(.0118,.0031,.00195); const vec3 KD=vec3(.0098,.0031,.00190);
 const vec3 HOT=vec3(9.6,2.9,.34); // what still burns while time is held
 const vec3 SEAC=vec3(.03,.50,.90);
-vec3 seaScatter(float d0,float dy,float L){vec3 k=max(KV-KD*dy,vec3(1e-5));vec3 s=SEAC*uSeaL*KV*exp(-KD*max(d0,0.))*(1.-exp(-k*L))/k;float l=dot(s,vec3(.2,.5,.3));return mix(s,l*vec3(.22,1.22,1.42),.22+.42*smoothstep(150.,650.,d0-dy*L*.3));}
+vec3 seaScatter(float d0,float dy,float L){if(d0>300.&&inSea(uCam))d0=300.+(d0-300.)*.42;vec3 k=max(KV-KD*dy,vec3(1e-5));vec3 s=SEAC*uSeaL*KV*exp(-KD*max(d0,0.))*(1.-exp(-k*L))/k;float l=dot(s,vec3(.2,.5,.3));return mix(s,l*vec3(.22,1.22,1.42),.22+.42*smoothstep(150.,650.,d0-dy*L*.3));}
 // the net of light on whatever lies under the water: fine and quick near the surface, broad and slow below, and always of a
 // size that can be seen from where you are
-vec3 net(vec2 q,float T,float d,float D){float l=clamp(log2(max(D,.05)/T*.36),0.,6.),sh=clamp(d*.010,0.,3.);vec2 o=vec2(.0052,.0036);float m=textureLod(uCau,q/T,l+sh).r;vec3 f=vec3(textureLod(uCau,q/T+o,l+sh).r,m,textureLod(uCau,q/T-o,l+sh).r);float b=textureLod(uCau,q.yx/(T*4.1)+.37,max(l-2.,0.)).g;return mix(pow(f,vec3(1.35)),vec3(b*1.15),smoothstep(20.,240.,d))*(.55+.45*b);}
+vec3 net(vec2 q,float T,float d,float D){float l=clamp(log2(max(D,.05)/T*.36),0.,6.),sh=clamp(d*.010,0.,3.);vec2 o=vec2(.0052,.0036)*smoothstep(90.,700.,D);float m=textureLod(uCau,q/T,l+sh).r;vec3 f=vec3(textureLod(uCau,q/T+o,l+sh).r,m,textureLod(uCau,q/T-o,l+sh).r);float b=textureLod(uCau,q.yx/(T*4.1)+.37,max(l-2.,0.)).g;return mix(pow(f,vec3(1.35)),vec3(b*1.15),smoothstep(20.,240.,d))*(.55+.45*b);}
 vec3 seaSun(vec3 p){
   bool lk=p.y<LAKE&&dot(p.xz,p.xz)<RS*RS;if(!lk&&!inSea(p))return vec3(1.);
   float d=(lk?LAKE:SEA)-p.y,D=distance(p,uCam);vec2 q=p.xz-uSun.xz/uSun.y*d*.8;float l=log2(clamp(D*.20,.35,64.)),k=floor(l);
   vec3 P=mix(net(q,exp2(k),d,D),net(q,exp2(k+1.),d,D),smoothstep(.25,.75,l-k));
   if(lk)return exp(-vec3(.09,.025,.02)*d)*mix(vec3(1.),vec3(.70)+.80*min(P,vec3(4.)),smoothstep(0.,1.2,d));
-  vec3 e=max(exp(-KD*d*.8),vec3(.030,.062,.080));e=mix(e,dot(e,vec3(.2,.5,.3))*vec3(.62,1.42,1.12),.86*smoothstep(100.,480.,d))*(1.+.7*smoothstep(300.,700.,d));
+  vec3 e=max(exp(-KD*(d<260.?d:260.+(d-260.)*(inSea(uCam)?.45:1.))*.8),vec3(.036,.075,.098));e=mix(e,dot(e,vec3(.2,.5,.3))*vec3(.62,1.42,1.12),.86*smoothstep(100.,480.,d))*(1.+.7*smoothstep(300.,700.,d));
   return e*(vec3(.72)+.95*min(P,vec3(5.))*smoothstep(520.,60.,d)+.28*smoothstep(60.,520.,d));}
 // length of a view segment that lies in the standing sea (for sprites drawn after the water)
 float seaPath(vec3 a,vec3 b){vec3 d=b-a;float L=length(d);d/=L;float A=dot(d.xz,d.xz),B=dot(a.xz,d.xz),C=dot(a.xz,a.xz)-RS*RS;

@@ -18,11 +18,11 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 | C | Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down |
 | Right mouse or V | The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island or a giant: be pulled there |
 | Left mouse or F | Your power. Hold as long as you like: nothing happens until you let go. Shift while you hold, with this, E, C or a gathered jump: far more than you should, and the longer the wilder. C: never mind |
-| X or middle mouse | The blade. Tap: draw and cut, tap on for the whole form, in the air too; every cut flies on for about 900 m. Hold: crouch, look at what you want to cut, lean the cut with left and right, let go. He stays where he is; ground, sea, clouds, sky, trees and great stones open once the blade is back in its scabbard, and heal after a little more than a minute. Shift while you hold: farther. The giants are never harmed |
-| Tab | Hold, lean towards another power, let go. Or press 1 to 8 |
+| X or middle mouse | The blade. Tap: draw and cut, tap on for the whole form, in the air too. Hold: crouch; a line lies across the view and that line is the cut, A/D or the wheel turn it, what it will open lights up. Let go when the two lights on the line meet (see *In tune*). Works in held time. The giants are never harmed |
+| Tab | Hold, lean towards another power, let go. Or press 1 to 7 |
 | Falling | Look down and hold forward: head first. Hold back: brake. Sideways: steer |
 | Q (A on AZERTY) | Gaze at the nearest giant |
-| R, then left mouse, then G | Hold time still, throw a light (it leaves when you let go of the button), go to it, in flight or where it struck. Space on the way: hurry |
+| R, then left mouse, then G | Hold time still: all speed is gone at once. Throw a light (it leaves when you let go of the button), go to it, in flight or where it struck. Space on the way: hurry |
 | B | Call out. Something may answer |
 | L | Another way of painting the world, thirteen in all |
 | T | Sliders for camera, size, look, running speed, flying speed and weight |
@@ -39,15 +39,20 @@ All of them gather for as long as you hold the key, and act when you let go. The
 5. **Red Thread**: hold, and tie a thread to anything in sight. Let go and you ride it like a rail to the end, whatever is in between; tied to the open sky it goes on until you press a key. Hold again on the way to tie the next one, Space jumps off.
 6. **Held Breath**: the world stops, you do not.
 7. **Rising Wind**: a column of wind.
-8. **Rebound**: for a while, every fall throws you back higher.
 
 On the back of a giant the view steps back so you can see whose back it is (slider *Step back on a giant*, key T).
 
 *Calmer camera* in the pause menu turns off the flashes of ink, the cuts and most of the shake.
 
-The world is calm, and stays calm. Only what is done with Shift held is heard, and after enough of it a swarm comes: rags of dark with one eye each, which circle, dart, cling to him and, when there are many, take a shape. They cannot kill him; too many of them carry him back to where it was last quiet. The blade, bursts, wind and hard landings scatter them, and without more chaos they lose interest. *The dark answers* in the pause menu turns them off.
+### In tune
+
+What the blade is pointed at hums, and two lights run in along the line. Let go as they meet and the cut is *in tune*: it goes as far as the eye, through towers, pillars, mountains, clouds and sky, and leaves the land unhurt. Off the beat it is only strength and reaches what is in front of him. With Shift it opens everything as well, and leaves it burnt. Being in tune is kept: a light grows in his chest, the music fills out, birds and fish come along, and he begins to remember who he was. Taking with Shift puts it out again. The slider *Forgiving timing* (key T) sets how close to the beat counts.
+
+The world is calm, and stays calm. Only what is done with Shift held is heard, and after enough of it a swarm comes: rags of dark with one eye each, which circle, dart, cling to him and, when there are many, take a shape. They cannot kill him; too many of them carry him back to where it was last quiet. The blade, bursts, wind and hard landings scatter them, and without more chaos they lose interest. *The dark answers* in the pause menu turns them off; sliders (key T, *The dark*) set how soon they come, how many, how fierce, how large, how loud and how long they stay.
 
 The world is round and fifteen times the size of the valley. Past the mountains the sea goes on, with 24 countries and hundreds of loose islands in it: stone crowds, walls a mile high, ringed lagoons, dunes, ember fields, terraces. Leaning slabs stand in the meadows, trees older than the sea in the woods, white cities on the terraces, observatories in the mountains. Roads of rings carry you from one to the next. Go far enough any way and you come home from the other side. Each country lies behind its own banks of cloud until you come through them. The journal keeps the map, and a click on it takes you back to any country you have seen.
+
+Beyond the mountains Meridian goes round the world: six legs on the bottom of the sea, knees some 7,600 units up, and a wooded country on its back at the height of the White Sea. It can be landed on and climbed. The seas are planted and inhabited everywhere, and skeins and clouds of birds cross the sky.
 
 In the middle of the valley stands a tower five and a half thousand units high, with a road winding up it. It goes through the clouds to the White Sea, a second sea made of cloud heaps that can be walked on, with a town round the tower's head and more towns, ruins and hills with a single house beyond. A road of golden rings climbs from there to where the air gives out, among drifting stones, and on into the sun. Loose stones and cliff ledges lead to it from all sides. Behind the mountains lie three more countries: one of black columns and fire in the east, one of white dunes in the south, one of autumn woods in the west.
 
@@ -73,7 +78,9 @@ Then go to http://localhost:8000/.
 - Trees: grown with [ez-tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck (MIT), which also supplied the leaf sprigs.
 - Rock and ground scans: Rock 023 and Ground 037 from [ambientCG](https://ambientcg.com) (CC0). Bark: [Poly Haven](https://polyhaven.com) (CC0). Details in `licenses/materials.txt`.
 - The swarm (`js/swarm.js`): up to 280 creatures in one draw call, steered as one body with a target place for each; their eyes follow him.
-- The blade (`js/katana.js`, `js/cuts.js`, `js/wave.js`): a great cut is one plane with an end. The same few numbers open the ground (in the height function that both the shaders and the hero's feet read), part the sea and the lake, slit clouds and sky, fell the trees and split the great stones. Every wound heals after a little more than a minute. What is cut gives the note you hear: its size sets the pitch, its material the voice.
+- The blade (`js/katana.js`, `js/cuts.js`, `js/wave.js`, `js/marks.js`): a great cut is one plane through the eye and the middle of the picture, so it lands exactly on the line he aimed with. The same few numbers open the ground (in the height function that both the shaders and the hero's feet read), part the sea and the lake, slit clouds and sky and fell the trees. Towers are lifted out of the city's one drawing and topple; pillars and peaks lose their tops (`js/pillars.js`). Everything heals after a little more than a minute.
+- Meridian (`js/titan.js`): one turned shape for twelve limbs, two-bone legs that are planted and stay planted, and a back that is the same sheet for the eye and for the feet.
+- The seas (`js/reef.js`): planted square by square round the eye, the same every time you return; shoals, rays, ribbon fish and jellies are moved on the graphics card. Birds: `js/flocks.js`.
 - The hero is a body of smoke: soft volumes on a skeleton, walked through ray by ray (`js/fog.js`). A simple sculpted body behind it only casts his shadow and feeds the afterimages. The wings are a shader.
 - Holding `Shift` while a power gathers pulls the finished picture and everything that sounds apart (`uTear` in `js/pipeline.js`, `tear` in `js/audio.js`). The option for a calmer camera tones it down.
 - Clouds: six shapes sculpted and lit offline by a script of this project (`tex/cloud_*.webp`), drawn by sphere tracing a distance field, an idea taken from Guerrilla's talks on Nubis Cubed (A. Schneider, 2023). No code or data from there.
