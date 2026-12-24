@@ -11,7 +11,7 @@ Needs a desktop browser with WebGL 2. Each frame is drawn at about half size and
 
 | Key | Action |
 | --- | --- |
-| W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb, bounding from hold to hold |
+| W A S D (Z Q S D on AZERTY) | Move. Into a cliff, a trunk or a giant: climb, bounding from hold to hold. Space held, or C, lets go |
 | Shift | The first tap makes him run, each tap after it is one gear faster, five in all. Two lights run in along a thin line at his feet, once a beat: tap as they meet for the next note of a tune and the next speed, ten in all, and those are far greater. The same on the wings. In a jump: a burst. On a wall, held: he tears up it |
 | Space | Jump, again in the air, hold to open your wings. Fast and low he follows the land and the water by himself, up cliffs and round towers; let go, look down or hold C to come in. Hold on the ground to gather force, for as long as you like, and let go. On a wall: leap up it, and again just as his hands catch to go further each time; holding back, jump off. Running: jump again just as you land, and each skip is faster |
 | E | Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher |
@@ -37,7 +37,7 @@ All of them gather for as long as you hold the key, and act when you let go. The
 2. **Light Step**: hold, aim, let go: a light flies. Hold again (it slows down), let go: you are where it is, even in flight.
 3. **Falling Star**: hold and let go: up through the clouds. Look for a place as long as you like, press and let go: down on it.
 4. **Drawn Way**: press the key and a point of light appears. Carry it anywhere, then hold the left mouse button and draw over the land, however far, even on the face of the standing sea. Let go and he runs along it, seen from above, as the wet tip of a brush stroke. While the key is still down you can draw again. C, the right button or walking away: never mind.
-5. **Red Thread**: hold, and tie a thread to anything in sight, or to the open sky. It has six strings, side by side, tuned low, and he runs on one of them. A/D or the wheel: the next string. Shift plays the one he is on, X all six, W and S held give two other chords, 1 to 6 go to a string directly. The more you play, the faster it goes. Hold again to tie the next one, Space jumps off.
+5. **Red Thread**: hold, and tie a thread to anything in sight, or to the open sky. It has six strings, side by side, tuned low, and he runs on one of them. A/D or the wheel: the next string. Shift plays the one he is on; held, it picks the chord note by note. X strums all six; held, it keeps a rhythm. W and S move through six chords, and the chord stays until you change it. 1 to 6 choose a chord directly, Q and E cross two strings at once. The more you play, the faster it goes. Hold again to tie the next one, Space jumps off.
 6. **Held Breath**: the world stops, you do not.
 7. **Rising Wind**: a column of wind.
 8. **Horizon**, 9. **Storm**, 0. **Fall**: three ways to use the sword that are better tried than told.
@@ -60,7 +60,9 @@ Beyond the mountains Meridian goes round the world: six legs on the bottom of th
 
 In the middle of the valley stands a tower five and a half thousand units high, with a road winding up it. It goes through the clouds to the White Sea, a second sea made of cloud heaps that can be walked on, with a town round the tower's head and more towns, ruins and hills with a single house beyond. A road of golden rings climbs from there to where the air gives out, among drifting stones, and on into the sun. Loose stones and cliff ledges lead to it from all sides. Behind the mountains lie three more countries: one of black columns and fire in the east, one of white dunes in the south, one of autumn woods in the west.
 
-Three roads of wind cross the valley. Fly into one and it carries you.
+Three roads of wind cross the valley. Fly into one and it carries you. They used to end nowhere; stay on one to its last ring (`js/afar.js`).
+
+Four instruments stand in the lands around the valley, and there is only one of each: a drum, an organ, a box, and a tree (`js/wonders.js`). They are played by walking, running and falling on them.
 
 The eight hooded figures at the edge of the sea have no faces. What they have instead can be flown into (`js/worlds.js`).
 
