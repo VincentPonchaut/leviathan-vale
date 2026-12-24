@@ -36,7 +36,7 @@ export class Debris {
   solid(b) { const q = V(0, 0, 0), i = new THREE.Quaternion(), loc = p => q.copy(p).sub(b.c).applyQuaternion(i.copy(b.q).invert()).add(b.c0); const s = addSolid({ debris: b, c: b.c, rad: b.r + .4, sd: p => { loc(p); let d = b.sd0(q); for (const e of b.planes) d = Math.max(d, e.d - e.n.dot(q)); if (b.sub) for (const f of b.sub) d = Math.min(d, f(q)); return d; }, grab: p => loc(p).clone(), place: (g, out) => out.copy(g).sub(b.c0).applyQuaternion(b.q).add(b.c) }); return s; }
   // where it is, told to its drawings
   put(b) { const M = M4.makeRotationFromQuaternion(b.q); for (const x of b.ren) { const u = x.u; if (x.T === 'S') { t1.copy(x.base).sub(b.c0).applyQuaternion(b.q).add(b.c); const q = Q0.copy(b.q).multiply(x.q0); x.A.setXYZW(0, t1.x, t1.y, t1.z, x.k); x.B.setXYZW(0, q.x, q.y, q.z, q.w); x.A.needsUpdate = x.B.needsUpdate = true; } else if (x.T === 'T') { u.uFr.value.setFromMatrix4(M); u.uFp.value.copy(b.c0); u.uFo.value.copy(b.c).sub(b.c0); } else { u.uPv.value.copy(b.c0); u.uSr.value.setFromMatrix4(M); u.uSo.value.copy(b.c).sub(b.c0); }
-      if (x.at) continue; const set = (w, e) => { t2.copy(e.n).applyQuaternion(b.q); t3.copy(e.n).multiplyScalar(e.d).sub(b.c0).applyQuaternion(b.q).add(b.c); w.set(t2.x, t2.y, t2.z, t2.dot(t3)); }; if (b.planes[0]) set(u.uCw.value, b.planes[0]); for (let j = 0; j < 2; j++) if (b.planes[j + 1]) set(u.uCr.value[j], b.planes[j + 1]); u.uCo.value.copy(b.c); } }
+      if (x.at) continue; const set = (w, e) => { t2.copy(e.n).applyQuaternion(b.q); t3.copy(e.n).multiplyScalar(e.d).sub(b.c0).applyQuaternion(b.q).add(b.c); w.set(t2.x, t2.y, t2.z, t2.dot(t3)); }; if (b.planes[0]) set(u.uCw.value, b.planes[0]); for (let j = 0; j < 5; j++) if (b.planes[j + 1]) set(u.uCr.value[j], b.planes[j + 1]); u.uCo.value.copy(b.c); } }
   level(p) { return p.y > DECK - 900 ? -1e9 : Math.hypot(p.x, p.z) > R ? SEA : LAKE; }
 
   // ---- let go. sl: the way it slides; reach: how far before nothing is under it; spin: which way it tips
@@ -66,5 +66,5 @@ export class Debris {
   // ---- the end of a body
   drop(b) { const i = this.L.indexOf(b); if (i < 0) return; this.L.splice(i, 1); const j = solids.indexOf(b.S); if (j >= 0) solids.splice(j, 1); const h = this.S.hero; if (h.on?.s === b.S) { h.on = null; h.mode = 'air'; } for (const x of b.ren) { this.S.scene.remove(x.m); this.S.sh.list = this.S.sh.list.filter(l => l.m !== x.m); x.m.material.userData.shadow?.dispose(); x.m.material.dispose(); if (x.T !== 'H') { this.S.blade.shut(x.m.geometry); } else if (x.m.geometry.userData.own) { for (const a in x.m.geometry.attributes) x.m.geometry.deleteAttribute(a); x.m.geometry.dispose(); } } b.gone?.(b); }
   fade(b, rdt) { b.f = (b.f || 0) + rdt / 1.6; for (const x of b.ren) x.u.uCx.value.z = Math.min(1, b.f); if (b.f >= 1) this.drop(b); }
-  clear() { for (const b of this.L.slice()) this.drop(b); for (const s of this.C) { s.on = 0; if (s.S) this.off(s); } }
+  clear(soft) { for (const b of this.L.slice()) if (!soft || b.ph !== 'gone') this.drop(b); for (const s of this.C) { s.on = 0; if (s.S) this.off(s); } }
 }
