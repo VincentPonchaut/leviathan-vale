@@ -58,6 +58,8 @@ In the middle of the valley stands a tower five and a half thousand units high, 
 
 Three roads of wind cross the valley. Fly into one and it carries you.
 
+The eight hooded figures at the edge of the sea have no faces. What they have instead can be flown into (`js/worlds.js`).
+
 There are things in this valley that the game does not mention. The last lines of the journal keep count.
 
 ## Run it locally
