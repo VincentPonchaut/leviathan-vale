@@ -167,7 +167,7 @@ in vec3 vRel;
 vec3 gN=vec3(0.); // relief of the last scan, to be added to the surface normal
 vec4 nz(vec2 u,float per,float fw){return textureLod(uNoise,u/per,max(0.,log2(fw/per*512.)));}
 vec4 scan(int l,vec2 q,vec2 dx,vec2 dy,float d,float r,out vec2 rl){float o=log2(max(d,.02)*.34),k=floor(o)+step(1.-smoothstep(.78,1.,fract(o)),r);float P=exp2(k)*1.6,c=h11(k*7.13+3.),a=c*6.2832,fw=max(length(dx),length(dy));mat2 M=l==0||l>2?mat2(c>.5?-1.:1.,0.,0.,1.):mat2(cos(a),sin(a),-sin(a),cos(a));
-  float i=floor(nz(q+c*P,P*7.3,fw).r*9.+fract(r*3.7)*.24-.12);vec2 u=M*q/P+fract(sin(vec2(127.1,311.7)*(i+k*3.))*43.17)*vec2(1.,l==0?.0:1.);if(l==0)u.y+=(nz(q,P*3.1,fw).b-.5)*.22+i*.37;dx=M*dx/P*uMip;dy=M*dy/P*uMip;vec4 t=textureGrad(uMatD,vec3(u,float(l)),dx,dy);rl=(t.xy*2.-1.)*M;return vec4(textureGrad(uMatC,vec3(u,float(l)),dx,dy).rgb,t.z);}
+  float i=floor(nz(q+c*P,P*7.3,fw).r*9.+fract(r*3.7)*.24-.12);vec2 u=M*q/P+fract(sin(vec2(127.1,311.7)*(i+k*3.))*43.17)*vec2(1.,l==0?.0:1.);if(l==0)u.y+=(nz(q,P*6.3,fw).r-.5)*.16+i*.37;dx=M*dx/P*uMip;dy=M*dy/P*uMip;vec4 t=textureGrad(uMatD,vec3(u,float(l)),dx,dy);rl=(t.xy*2.-1.)*M;return vec4(textureGrad(uMatC,vec3(u,float(l)),dx,dy).rgb,t.z);}
 vec4 scanSide(int l,vec3 p,vec3 n,float d,float r){vec3 dx=dFdx(p),dy=dFdy(p);vec3 w=pow(abs(n),vec3(14.));w/=w.x+w.y+w.z;float r2=fract(r*7.31+.37);vec2 rl;vec4 c;if(r2<w.y){c=scan(l,p.xz,dx.xz,dy.xz,d,r,rl);gN=vec3(rl.x,0.,rl.y);}else if(r2<w.y+w.x){c=scan(l,p.zy,dx.zy,dy.zy,d,r,rl);gN=vec3(0.,rl.y,rl.x);}else{c=scan(l,p.xy,dx.xy,dy.xy,d,r,rl);gN=vec3(rl.x,rl.y,0.);}return c;}
 // broad noise must not shape relief at arm's length, where its texels show as steps
 float fz(float per,float d){return smoothstep(per*.02,per*.13,d);}
