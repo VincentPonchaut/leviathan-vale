@@ -15,6 +15,7 @@ export const G = {
   uCam: { value: new THREE.Vector3() }, uPlayer: { value: new THREE.Vector3() },
   uNoise: { value: null }, uWater: { value: null }, uVol: { value: null }, uSky: { value: null },
   uH: { value: null }, uNrm: { value: null }, uMask: { value: null }, uPool: { value: null }, uDet: { value: null }, uLeaf: { value: null }, uLeaf2: { value: null },
+  uKiln: { value: [0, 1, 2].map(() => new THREE.Vector4(0, -1e6, 0, 1)) },
   uSh0: { value: null }, uSh1: { value: null }, uSh2: { value: null }, uSh3: { value: null },
   uShM: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
   // style controls: A cel, ambient, cool shadow, gloss | B flatness, detail, contact shade, rim | C drawn lines, saturation, translucency, haze
@@ -35,7 +36,7 @@ precision highp float; precision highp int; precision highp sampler2D; precision
 #define DOM ${DOM.toFixed(1)}
 #define CELL ${CELL}
 #define PI 3.14159265
-uniform vec4 uDo; uniform float uOut,uSpc,uDk; uniform vec2 uFar0; uniform vec2 uShN; uniform vec3 uFs; uniform float uSlow, uTex; uniform sampler2D uCau; uniform vec3 uSkyT; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
+uniform vec4 uKiln[3]; uniform vec4 uDo; uniform float uOut,uSpc,uDk; uniform vec2 uFar0; uniform vec2 uShN; uniform vec3 uFs; uniform float uSlow, uTex; uniform sampler2D uCau; uniform vec3 uSkyT; uniform vec4 uGaze; uniform float uTime, uPulseA, uHS, uGrass, uMist, uWave; uniform vec3 uSun, uSunC, uCam, uPlayer; uniform vec4 uPulse,uSA,uSB,uSC,uHz; uniform vec3 uAmb,uSeaL,uPfL,uPfS,uFoL;
 uniform sampler2D uNoise, uWater, uSky, uH, uNrm, uLeaf, uLeaf2, uMask, uPool, uDet; uniform sampler3D uVol;
 uniform sampler2DShadow uSh0, uSh1, uSh2, uSh3, uSh4; uniform mat4 uShM[4], uShG, uShR; vec3 gR=vec3(0.); float gRo=0.; // gR: the point being lit, measured from the eye, when that is known exactly
  uniform sampler2DArray uMatC, uMatD; uniform sampler2D uLeafC, uGH; uniform vec4 uGHo; uniform float uJit,uMip,uMv; uniform float uNight,uCity; uniform vec4 uLamp[2]; uniform vec3 uLampC[2]; uniform sampler2D uFld; uniform vec4 uFldP,uScar[4],uScarT,uBlow[2],uCutA[4],uCutT;
