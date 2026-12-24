@@ -119,7 +119,7 @@ uniform sampler2D uCloT; uniform mat4 uCloM4; float cloudSh(vec3 p){vec2 u=(uClo
 float inC(vec3 c){vec3 a=abs(c-.5);return smoothstep(.49,.44,max(a.x,max(a.y,a.z)));}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 // the valley's own shadow never changes; the giants have a map to themselves
-float farSh(vec3 p){vec3 c=(uShM[3]*vec4(p,1.)).xyz;float s=1.,w=0.;if(all(greaterThan(c,vec3(.001)))&&all(lessThan(c,vec3(.999)))){c.z-=.0009;s=texture(uSh3,c);vec2 a=abs(c.xy-.5);w=uFs.z>.5?smoothstep(.498,.455,max(a.x,a.y))*smoothstep(uFs.y,uFs.x,distance(p.xz,uPlayer.xz)):1.;}
+float farSh(vec3 p){if(p.y>15200.)return 1.;vec3 c=(uShM[3]*vec4(p,1.)).xyz;float s=1.,w=0.;if(all(greaterThan(c,vec3(.001)))&&all(lessThan(c,vec3(.999)))){c.z-=.0009;s=texture(uSh3,c);vec2 a=abs(c.xy-.5);w=uFs.z>.5?smoothstep(.498,.455,max(a.x,a.y))*smoothstep(uFs.y,uFs.x,distance(p.xz,uPlayer.xz)):1.;}
   if(w<1.&&uFs.z>.5){float t=textureLod(uCloT,vec2(.2+.8*clamp(fract(p.xz/24576.+.5),vec2(.0003),vec2(.9997)).x,clamp(fract(p.z/24576.+.5),.0003,.9997)),0.).r;s=mix(smoothstep(t-24.,t+12.,p.y),s,w);}vec3 g=(uShG*vec4(p,1.)).xyz;if(all(greaterThan(g,vec3(.001)))&&all(lessThan(g,vec3(.999)))){g.z-=.0012;s=min(s,texture(uSh4,g));}return s;}
 float taps(sampler2DShadow m,vec3 c,float r,float an){vec2 a=vec2(cos(an),sin(an))*r,b=vec2(-a.y,a.x);return .25*(texture(m,vec3(c.xy+a,c.z))+texture(m,vec3(c.xy-a*.55,c.z))+texture(m,vec3(c.xy+b*.8,c.z))+texture(m,vec3(c.xy-b*.35,c.z)));}
 float sunAt(vec3 p,vec3 n,float an){float s=farSh(p+n*3.);vec3 c1=(uShM[1]*vec4(p+n*.16,1.)).xyz,c2=(uShM[2]*vec4(p+n*.9,1.)).xyz;float w1=inC(c1),w2=inC(c2);

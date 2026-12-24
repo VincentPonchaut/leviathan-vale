@@ -100,5 +100,5 @@ export class Above {
     // wisps that lie on it, where you are
     if (in0 && Math.abs(e) < 40 && y > 4300) { this.wf = (this.wf || 0) + dt * 9; while (this.wf > 1) { this.wf--; const q = HU(), a = Math.random() * 6.283, r = (1.5 + 15 * Math.random()) * q, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r; if (deckHole(x, z) > .2) continue; S.fx.emit({ p: V(x, deckH(x, z) + .10 * q, z), v: V((.6 + Math.random()) * .5 * q, .10 * q, .4 * q * Math.random()), life: 4 + 3 * Math.random(), s: (.5 + .6 * Math.random()) * q, s1: (1.5 + 1.8 * Math.random()) * q, a: .20, dr: .1, in: .35, c: [1.03, 1.05, 1.09], w: (Math.random() - .5) * .2 }); } }
     // where the air ends
-    const sp = ss(6800, 11500, y); G.uSpc.value = sp; h.thin = ss(8200, 11800, P.y); }
+    const sp = ss(6800, 11500, y); G.uSpc.value = sp; h.thin = this.S.afar?.on ? 0 : ss(8200, 11800, P.y); }
 }
