@@ -18,6 +18,8 @@ export class Cuts {
     this.L.push(c); wounds.n = this.L.length + wounds.T.length; return c; }
   // the guard clicks home: now the world learns of it
   open(c) { if (c.to < 0) { c.to = 0; if (c.W0) c.water = this.water(c); } }
+  // everything closes
+  clear() { for (const c of this.L) c.life = Math.min(c.life, Math.max(0, c.to)); }
   // where the plane meets a level of water: a straight line, as long as the cut is wide enough to reach it
   water(c) { const o = []; if (c.nh < .3) return o; const nx = c.N.x / c.nh, nz = c.N.z / c.nh; let dx = nz, dz = -nx; if (dx * c.D.x + dz * c.D.z < 0) { dx = -dx; dz = -dz; } for (const lev of [SEA, LAKE]) { const a = c.N.y * (c.O.y - lev) / c.nh, far = Math.hypot(a, c.O.y - lev); let s0 = far > c.w0 ? c.L * (far - c.w0) / Math.max(1e-3, c.w1 - c.w0) : 0; if (s0 > c.L * .8) continue; const x0 = c.O.x + nx * a, z0 = c.O.z + nz * a, L = c.L * .95; if (c.D.y * c.D.y > .5) continue;
       // is there any of this water on the way?
