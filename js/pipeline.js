@@ -161,7 +161,11 @@ bool cleft(vec3 o,vec3 d,float t0,float lev,out float t1,out vec3 n,out vec3 uv)
 bool cleftIn(vec3 o,vec3 d,float lev,float mx,out float t0,out vec3 n){t0=1e6;n=vec3(0.,1.,0.);bool r=false;for(int i=0;i<uWn;i++){vec4 l=uWl[i],m=uWm[i];if(abs(m.w-lev)>1.)continue;vec2 q=o.xz-l.xy,nh=vec2(-l.w,l.z);float s=dot(q,l.zw),a=dot(q,nh),dp=(lev-o.y)*m.z,ds=dot(d.xz,l.zw),da=dot(d.xz,nh),dd=-d.y*m.z,ta=0.,tb=mx;vec3 g0=vec3(0.);
   for(int j=0;j<4;j++){float sg=(j&1)==0?1.:-1.,k=j<2?m.x/m.y:-.07,f=sg*a+k*s+dp-(j<2?m.x:0.),fd=sg*da+k*ds+dd;if(abs(fd)<1e-6){if(f>0.)ta=1e7;continue;}float t=-f/fd;if(fd<0.){if(t>ta){ta=t;vec2 g=sg*nh+k*l.zw;g0=vec3(g.x,-m.z,g.y);}}else tb=min(tb,t);}
   if(ta>0.&&ta<tb&&ta<t0){vec3 e=o+d*ta;float s1=dot(e.xz-l.xy,l.zw);if(s1>0.&&s1<m.y&&e.y<lev){t0=ta;n=normalize(g0);r=true;}}}return r;}
-vec3 cleftN(vec3 n,vec3 uv,float lev,float t,out float fall){float px=t*uRes.x,k=lev-uv.y;vec3 u=normalize(cross(vec3(0.,1.,0.),n));float sw=uv.x+(textureLod(uNoise,vec2(uv.x/9.,uv.y/21.+uTime*.05),1.).r-.5)*2.6;float f1=textureLod(uNoise,vec2(sw/13.,(uv.y+uTime*7.)/150.),max(0.,log2(px*40.))).b,f2=textureLod(uNoise,vec2(sw/3.7,(uv.y+uTime*9.)/47.),max(0.,log2(px*140.))).r;float fz=f1*.55+f2*.45+.24*exp(-k/3.)-.05*sat(k/26.);fall=smoothstep(.52,.68,fz)*(.35+.65*exp(-k/16.))+smoothstep(.9,.1,k+f2*1.4);{float lft=uWm[0].x-uWm[0].z*k;fall=max(fall,smoothstep(7.,0.,lft*.25+f1*9.-1.)*.9);}float rg;vec2 wv=swell(vec2(uv.x,uv.y+uTime*1.6),px,1.,.7,rg);gRough=rg;return normalize(n*2.2+u*wv.x*1.7+vec3(0.,wv.y*1.7,0.));}
+vec3 cleftN(vec3 n,vec3 uv,float lev,float t,float gz,out float fall){ // a wall that was water a moment ago and has not understood yet: threads of it run down, close together, and melt into one sheet with distance
+  float px=t*uRes.x,pu=px/max(gz,.035),k=lev-uv.y;vec3 u=normalize(cross(vec3(0.,1.,0.),n));float sw=uv.x+(textureLod(uNoise,vec2(uv.x/17.,uv.y/60.+uTime*.04),max(1.,log2(pu*30.))).r-.5)*3.;
+  float f1=textureLod(uNoise,vec2(sw/8.,(uv.y+uTime*11.)/240.),max(0.,log2(pu*64.))).b,f2=textureLod(uNoise,vec2(sw/2.3,(uv.y+uTime*15.)/88.),max(0.,log2(pu*222.))).r,nr=exp(-pu*.55);float fz=f1*.6+f2*.4+.17*exp(-k/7.);
+  fall=smoothstep(.55,.74,fz)*(.20+.55*exp(-k/30.))*mix(.30,1.,nr)+smoothstep(1.3,.1,k+f2*1.6-.3)*.9+.16*exp(-k/11.);{float lft=uWm[0].x-uWm[0].z*k;fall=max(fall,smoothstep(7.,0.,lft*.25+f1*9.-1.)*.9);}
+  float rg;vec2 wv=swell(vec2(uv.x*.8,(uv.y+uTime*2.2)*.45),pu*.8,1.,.55,rg);gRough=rg;return normalize(n*2.6+u*wv.x*1.7+vec3(0.,wv.y*1.0,0.));}
 vec3 kcCol(int i){int k=kcKind(i);return k==2?vec3(3.4,.34,.10):k==1?vec3(3.1,2.05,.70):vec3(1.25,.85,3.1);}
 // the mark of the blade on whatever stands in its plane, giants excepted
 vec3 wound(vec3 col,vec3 r,float t,vec2 u){vec4 nn=texelFetch(tN,ivec2(u*vec2(textureSize(tN,0))),0);if(nn.b*255.>.5)return col;vec3 n=octD(nn.xy);
@@ -189,10 +193,10 @@ void main(){
     bool lb=ro.y<LAKE&&dot(ro.xz,ro.xz)<RS*RS;float tl=lb?0.:lk;if(tl<1e5&&tl<ts&&cleft(ro,rd,tl+1e-3*(1.+tl),LAKE,ct,cnL,cuL)){vec3 q=ro+rd*ct;if(ct<1e5&&q.y<LAKE){lk=ct;kl=3;}else lk=1e6;if(lb)cin=true;}}
   vec3 N=vec3(0.,1.,0.);float cr=0.,fall=0.,F=0.,sf=0.;vec3 surf=vec3(0.),hp=vec3(0.);if(kcn>0&&ts<9e4)col=wound(col,rd*ts,ts,vU);
   bool hitS=e<ts,hitL=lk<ts&&lk<e;
-  if(hitS&&!hitL){hp=ro+rd*e;N=kind==1?seaN(hp.xz,e,-rd.y,cr):kind==3?cleftN(cn,cu,SEA,e,fall):wallN(hp,e,fall);if(kind!=3){vec3 tl;sf=spl(hp,kind==1?hp.xz:vec2(atan(hp.z,hp.x)*RS,hp.y),tl);N=normalize(N+tl);}
+  if(hitS&&!hitL){hp=ro+rd*e;N=kind==1?seaN(hp.xz,e,-rd.y,cr):kind==3?cleftN(cn,cu,SEA,e,abs(dot(rd,cn)),fall):wallN(hp,e,fall);if(kind!=3){vec3 tl;sf=spl(hp,kind==1?hp.xz:vec2(atan(hp.z,hp.x)*RS,hp.y),tl);N=normalize(N+tl);}
     vec3 off=N-(kind==1?vec3(0,1,0):kind==3?cn:-normalize(vec3(hp.x,0.,hp.z)));vec2 du=vec2(dot(off,normalize(cross(uFwd,vec3(0,1,0)))),off.y*.6)*(.018+.55/(e+14.));
     vec2 u2=clamp(vU+du,vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>e){col=scn(u2);ts=t2;if(kcn>0&&ts<9e4)col=wound(col,rd*ts,ts,u2);}}
-  else if(hitL){hp=ro+rd*lk;N=kl==3?cleftN(cnL,cuL,LAKE,lk,fall):lakeN(hp.xz,lk,-rd.y,cr);if(kl==1){vec3 tl;sf=spl(hp,hp.xz,tl);N=normalize(N+tl);}vec2 u2=clamp(vU+N.xz*(.02+.4/(lk+10.)),vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>lk){col=scn(u2);ts=t2;if(kcn>0&&ts<9e4)col=wound(col,rd*ts,ts,u2);}}
+  else if(hitL){hp=ro+rd*lk;N=kl==3?cleftN(cnL,cuL,LAKE,lk,abs(dot(rd,cnL)),fall):lakeN(hp.xz,lk,-rd.y,cr);if(kl==1){vec3 tl;sf=spl(hp,hp.xz,tl);N=normalize(N+tl);}vec2 u2=clamp(vU+N.xz*(.02+.4/(lk+10.)),vec2(.001),vec2(.999));float t2=distAt(u2,rd);if(t2>lk){col=scn(u2);ts=t2;if(kcn>0&&ts<9e4)col=wound(col,rd*ts,ts,u2);}}
   bool isSky=ts>9e4;
   if(isSky){col=skyB(rd);{float w=exp(-max(rd.y,0.)*10.5)*smoothstep(5600.,4200.,uCam.y);col=mix(col,airCol(rd),w);}if(kcn>0){float rm,k=kcAir(rd*1.2e4,rm);vec3 cl=mix(airCol(vec3(rd.x,abs(rd.y)+.12,rd.z)),vec3(.035,.13,.46),smoothstep(-.05,.5,rd.y)*.72);col=mix(cl,col,k)+uSunC*vec3(.30,.28,.26)*rm*.55;
     // and the sky itself: a seam, with what is behind it
@@ -227,9 +231,9 @@ void main(){
         vec3 q2=ro+rd*a;float L2=min(ts,b)-a;if(ts>b){float yb=ro.y+rd.y*b;col=inSeaCol(col,ro+rd*b,rd,ts-b,.4);}col=air(col,q2,rd,min(L2,9000.),lit);w1=a;}
       col=inSeaCol(col,q,rd,w1-e,sh);
       float vis=farSh(q+N*4.)*cloudSh(q);
-      if(kind==2){vec2 cq=vec2(atan(q.z,q.x)*RS,q.y*.75);float c1=textureLod(uNoise,cq/210.+vec2(uTime*.004,uTime*.006),max(0.,log2(e*uRes.x*2.6))).g,c2=textureLod(uNoise,cq/167.-vec2(uTime*.005,-uTime*.003),max(0.,log2(e*uRes.x*3.2))).g;float ca=smoothstep(.50,.62,min(c1,c2)+.0)*exp(-(SEA-q.y)/210.);col+=vec3(.25,.95,1.)*ca*.34*vis;}
+      if(kind>=2){vec2 cq=vec2(kind==3?cu.x*1.3:atan(q.z,q.x)*RS,q.y*.75);float c1=textureLod(uNoise,cq/210.+vec2(uTime*.004,uTime*.006),max(0.,log2(e*uRes.x*2.6))).g,c2=textureLod(uNoise,cq/167.-vec2(uTime*.005,-uTime*.003),max(0.,log2(e*uRes.x*3.2))).g;float ca=smoothstep(.50,.62,min(c1,c2)+.0)*exp(-(SEA-q.y)/210.);col+=vec3(.25,.95,1.)*ca*.34*vis;}
       vec3 r=reflect(rd,N);if(kind==1)r.y=abs(r.y);float ff=fres(-dot(rd,N));
-      vec3 rc=reflSky(r,q+N*2.);if(kind==2){ff=min(ff,.55);rc=mix(rc,vec3(.26,.36,.20),smoothstep(.12,-.05,r.y)*.7);}
+      vec3 rc=reflSky(r,q+N*2.);if(kind==2){ff=min(ff,.55);rc=mix(rc,vec3(.26,.36,.20),smoothstep(.12,-.05,r.y)*.7);}else if(kind==3){ff=min(ff,.50);rc=mix(vec3(.02,.20,.33)*uSeaL*2.2,rc,smoothstep(.05,.75,r.y));float kd=SEA-q.y;col+=vec3(.10,.85,.95)*exp(-kd/14.)*.30*vis+vec3(.02,.24,.34)*exp(-kd/120.)*.22;}
       col=mix(col,rc,ff);
       col+=S*vis*(glitter(-rd,N,gRough)*(kind==1?1.:.6)+pow(sat(dot(r,uSun)),18.)*.05);
       if(kind==1){float edge=length(q.xz)-RS;float lip=exp(-max(edge,0.)/26.)*(.35+.65*textureLod(uNoise,vec2(atan(q.z,q.x)*RS/48.,edge/60.+uTime*.09),0.).r*1.4);vec3 fr=textureLod(tFr,q.xz/31.,max(0.,log2(e*uRes.x*17.))).rgb*.6+textureLod(tFr,q.zx/8.3+uTime*.004,max(0.,log2(e*uRes.x*62.))).rgb*.4;float f2=max(smoothstep(.62,.72,cr+(fr.r-.5)*.5)*.55*exp(-e/1500.),smoothstep(.26,.52,sat(lip)*(.45+1.1*fr.g)));col=mix(col,vec3(1.45,1.62,1.68)*uFoL*mix(.65,1.12,vis),sat(f2)*.8);

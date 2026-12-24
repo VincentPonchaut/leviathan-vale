@@ -8,8 +8,11 @@ import { over } from './fx.js';
 import { SOFT } from './pipeline.js';
 
 export const BEAT = .86;
-// the thread is six strings, tuned low and to no chord anybody could name. W and S move the hand: two other chords, no brighter
-export const WIRE = [[65.41, 98.00, 116.54, 146.83, 174.61, 261.63], [73.42, 110.00, 130.81, 164.81, 196.00, 293.66], [87.31, 116.54, 146.83, 174.61, 220.00, 329.63]];
+// the thread is six strings, tuned low. A hand can lie on them in six ways, set side by side so that any step to a neighbour sounds
+// meant: a song is a few steps to and fro
+export const HANDS = ['Gm', 'B\u266d', 'C', 'Dm', 'F', 'Am'], HOME = 3;
+export const WIRE = [[49.00, 98.00, 116.54, 146.83, 174.61, 233.08], [58.27, 87.31, 116.54, 146.83, 220.00, 293.66], [65.41, 98.00, 116.54, 146.83, 174.61, 261.63], [73.42, 110.00, 130.81, 164.81, 196.00, 293.66], [87.31, 116.54, 146.83, 174.61, 220.00, 329.63], [55.00, 110.00, 130.81, 164.81, 196.00, 261.63]];
+const PICK = [0, 3, 2, 4, 1, 5, 3, 4], RUB = [1, 0, 1, 2, 0, 2, 1, 2], TICK = .215;
 // low to high. The first eight are the angles of a cut: level is home, the hand that rises raises the note, upright is the octave
 export const SCALE = [196, 220, 246.94, 293.66, 329.63, 392, 440, 587.33, 659.26, 783.99, 880, 987.77, 1174.66];
 export const SONGS = [
@@ -91,17 +94,24 @@ export class Music {
 
   // ---- the red thread is an instrument of six strings, side by side, and he runs on one of them. Nothing to hit and nothing to
   // miss: whatever is played is played. A and D go over to the next string, and going there plays it. Shift plays the one he is
-  // on, X all six, W and S are two other chords, the keys 1 to 6 go to a string directly
+  // on, and held it goes on picking through the chord by itself; X is all six, held it is a rhythm. W and S move the hand to the
+  // next chord, where it stays; 1 to 6 choose one directly; Q and E cross two strings at once
   get riding() { const A = this.S.powers.a; return !!(A && A.id === 'thread' && A.ph === 1); }
-  string() { this.nt = this.n0 = 1; this.lx = 0; this.hp = 1; this.wire = []; this.tune1 = []; this.tq = 9; this.boost = 1; this.gl = [0, 0, 0, 0, 0, 0]; this.gh = null; }
-  row() { const y = this.S.input?.my || 0; return y > .4 ? 2 : y < -.4 ? 0 : 1; }
+  string() { this.nt = this.n0 = 1; this.lx = 0; this.hp = 1; this.wire = []; this.tune1 = []; this.tq = 9; this.ch = HOME; this.cht = 5; this.pt = 0; this.pi = 0; this.st = 0; this.si = 0; this.boost = 1; this.gl = [0, 0, 0, 0, 0, 0]; this.gh = null; }
+  row() { return this.ch ?? HOME; }
+  // the hand moves to another chord and stays there: its lowest string first, then the one he runs on
+  hand(k, to) { const o = this.row(), n = to ?? (o + k + 6) % 6; this.ch = n; this.cht = 6; this.pluck(0, .55); if (n !== o) setTimeout(() => { if (this.riding) this.pluck(this.nt, .5); }, 70); this.sheet(); }
+  sheet() { const e = this.hel ||= document.getElementById('hands'); if (!e) return; if (!e.children.length) HANDS.forEach(h => { const b = document.createElement('b'); b.textContent = h; e.append(b); }); [...e.children].forEach((b, i) => b.classList.toggle('on', i === this.row())); e.classList.toggle('show', this.riding && this.cht > 0); }
   // over to another string; it sounds as he lands on it
-  fret(k, g = .62) { const o = this.nt ?? 1, n = clamp(o + k, 0, 5); if (n === o) { this.pluck(n, .35); return; } this.nt = n; this.hp = 0; this.hd = Math.sign(k); this.pluck(n, g); }
+  fret(k, g = .62) { const o = this.nt ?? 1, n = clamp(o + k, 0, 5); if (n === o) { this.pluck(n, .35); return; } if (Math.abs(k) === 2) setTimeout(() => { if (this.riding) this.pluck((o + n) / 2, .34); }, 45); this.nt = n; this.hp = 0; this.hd = Math.sign(k); this.pluck(n, g); }
   pluck(n = this.nt ?? 1, g = .9) { const { S } = this, A = S.powers.a, r = this.row(), f = WIRE[r][n]; S.snd.pluck?.(f, g, (n - 2.5) * .22); if (!this.wire) this.string(); this.wire.push({ t: 0, n, a: g, f }); if (this.wire.length > 6) this.wire.shift(); this.gl[n] = Math.min(1.3, (this.gl[n] || 0) + .5 + .8 * g); this.gh = { t: 0, n, a: g, s: Math.random() < .5 ? -1 : 1 }; this.tune1.push(f); if (this.tune1.length > 9) this.tune1.shift(); this.tq = 0; S.harm.b = 1; S.tune?.(.0016); if (A) { this.boost = Math.min(1.9, (this.boost || 1) + .04); S.hero.kick = Math.max(S.hero.kick, 1.5 + 3 * g); } }
-  strum(dn = 0) { for (let i = 0; i < 6; i++) setTimeout(() => { if (this.riding) this.pluck(dn ? 5 - i : i, .52 + .05 * i); }, i * 34); }
+  strum(dn = 0, g = 1) { const o = dn ? 2 : 0; for (let i = o; i < 6; i++) setTimeout(() => { if (this.riding) this.pluck(dn ? 7 - i : i, (.52 + .05 * i) * g); }, (i - o) * (g < 1 ? 17 : 34)); }
   // every frame on the thread: gives back how much faster it goes for being played
   knots(A, I, rdt) { if (!this.wire) this.string(); const { S } = this; this.tq += rdt; const l = Math.abs(I.mx) > .45 ? Math.sign(I.mx) : 0; if (l) { if (l !== this.ld) { this.ld = l; this.lh = .30; this.fret(l); } else if ((this.lh -= rdt) < 0) { this.lh = .15; if (this.nt + l >= 0 && this.nt + l <= 5) this.fret(l, .5); } } else this.ld = 0;
-    { const r = this.row(); if (r !== this.r0 && this.r0 !== undefined && this.tq < 3) this.pluck(this.nt, .40); this.r0 = r; } for (let i = 0; i < 6; i++) this.gl[i] *= Math.exp(-2.6 * rdt); this.lx = damp(this.lx, this.nt - this.n0, 15, rdt); this.hp = Math.min(1, this.hp + rdt * 5.5); if (this.gh && (this.gh.t += rdt) > 1.6) this.gh = null;
+    { const v = I.my > .5 ? 1 : I.my < -.5 ? -1 : 0; if (v) { if (v !== this.lv) { this.lv = v; this.vh = .55; this.hand(v); } else if ((this.vh -= rdt) < 0) { this.vh = .43; this.hand(v); } } else this.lv = 0; this.cht -= rdt; this.sheet(); }
+    // held, a hand that knows the way goes on without him
+    if (S.pickH) { this.pt += rdt; if (this.pt > .30) { while (this.pt > .30 + TICK) { this.pt -= TICK; const n = PICK[this.pi++ % 8]; this.pluck(n, this.pi % 4 === 1 ? .62 : .42); } } } else { this.pt = 0; this.pi = 0; }
+    if (S.rubH) { this.st += rdt; while (this.st > TICK) { this.st -= TICK; const q = RUB[++this.si % 8]; if (q) this.strum(q === 2 ? 1 : 0, this.si % 8 === 0 ? 1 : .62); } } else { this.st = 0; this.si = 0; } for (let i = 0; i < 6; i++) this.gl[i] *= Math.exp(-2.6 * rdt); this.lx = damp(this.lx, this.nt - this.n0, 15, rdt); this.hp = Math.min(1, this.hp + rdt * 5.5); if (this.gh && (this.gh.t += rdt) > 1.6) this.gh = null;
     for (const w of this.wire) w.t += rdt; this.wire = this.wire.filter(w => w.t < 2.4);
     // a phrase, and then silence: those who are large enough to hear it sing it back, far below
     if (this.tq > 1.5 && this.tune1.length > 3) { this.answer(this.tune1.slice(-7).map(f => f > 160 ? f / 2 : f), .2, .55, 5200); this.tune1.length = 0; S.tune?.(.02); }
@@ -110,7 +120,7 @@ export class Music {
   swing(x) { const w = this.gh; if (!w) return 0; const n = 2 + w.n * .5; return w.s * w.a * Math.exp(-w.t * 2.0) * Math.min(1, w.t * 16) * (Math.sin(Math.PI * n * x - w.t * 5) * .7 + .3 * Math.sin(Math.PI * 2 * n * x + w.t * 7)); }
 
   // ---- once a frame, after everything has moved
-  update(rdt, I) { const { S } = this, h = S.hero; S.input = I; this.t += rdt; if (!this.riding && this.wire) { this.wire = null; this.boost0 = 1; } this.roads(rdt); this.flight(rdt); this.charge(rdt); if (this.et > 0 && (this.et -= rdt) <= 0) this.el.style.opacity = 0;
+  update(rdt, I) { const { S } = this, h = S.hero; S.input = I; this.t += rdt; if (!this.riding && this.wire) { this.wire = null; this.boost0 = 1; S.pickH = S.rubH = 0; this.hel?.classList.remove('show'); } this.roads(rdt); this.flight(rdt); this.charge(rdt); if (this.et > 0 && (this.et -= rdt) <= 0) this.el.style.opacity = 0;
     for (const q of this.q) { q.t -= rdt; if (q.t <= 0) { S.snd.string?.(q.f, q.g, (q.i / Math.max(1, q.n - 1) - .5) * 1.2, 1); S.harm.b = Math.max(S.harm.b, .6); } } this.q = this.q.filter(q => q.t > 0);
     for (const f of this.fl) { f.t += rdt; const k = f.t / f.T; if (k < 1) this.sign(this.under(), 2.1 * HS, f.a, 2, (1 - k) ** 2 * .8 * f.k, f.c, (1 - k) ** 1.4 * .8 * f.k, 1 + .9 * (1 - (1 - k) ** 3)); } this.fl = this.fl.filter(f => f.t < f.T);
     const D = this.door; if (D) { D.t += rdt; const o = ss(0, .9, D.t) * (1 - ss(86, 90, D.t)); this.frame?.(D, o, rdt); if (D.t > 90) { this.door = null; if (this.D) this.D.visible = false; } else if (o > .5 && (() => { const a = D.l || h.pos, b = h.pos, ab = T1.copy(b).sub(a), c = V(D.p.x, D.p.y - HS, D.p.z), k = clamp(c.sub(a).dot(ab) / Math.max(1e-9, ab.lengthSq()), 0, 1), q = a.clone().addScaledVector(ab, k); (D.l ||= V(0, 0, 0)).copy(b); return q.distanceTo(T1.copy(D.p).addScaledVector(UP, -HS)) < 3.8 * HS; })()) { this.door = null; if (this.D) this.D.visible = false; S.worlds.enter(8); } }

@@ -67,5 +67,6 @@ export class Lens {
   // a and b: where the cut begins and ends, on the screen
   line(a, b, k) { this.lt = 0; this.uL.uK.value.set(0, k, innerWidth / innerHeight, Math.random()); this.uL.uA.value.set(a.x, a.y, b.x, b.y); }
   strike(k, of = 0) { if (this.st < .12 && this.uS.uK.value.y > k) return; this.st = 0; this.uS.uK.value.set(0, k, of, Math.random()); }
+  warm(r) { for (const m of [this.fluff, this.chaos, this.hit, this.cutl]) pass(r, m, null); }
   draw(r) { const ac = r.autoClear; r.autoClear = false; if (this.f > .01 || this.left > .01) pass(r, this.fluff, null); if (this.c > .01 || this.b > .01) pass(r, this.chaos, null); if (this.st < 1.9) pass(r, this.hit, null); if (this.lt < .6) pass(r, this.cutl, null); r.autoClear = ac; }
 }
