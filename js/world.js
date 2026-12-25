@@ -208,7 +208,7 @@ export class Terrain {
 #endif
  gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`;
     const CV = `\n#define CVX ${CAVE.x.toFixed(1)}\n#define CVY ${H(CAVE.x, CAVE.z).toFixed(1)}\n#define CVZ ${CAVE.z.toFixed(1)}\n`;
-    const frag = CV + LAND + /* glsl */`in vec3 vP; in float vGd; void main(){ if(uOut>.5){float fd=smoothstep(uFar0.x,uFar0.y,distance(vP,uCam)); if(fd>0.&&fract(ign(gl_FragCoord.xy)+uJit*.61803399)<fd)discard;} vec2 uv=uvH(vP.xz); vec4 b=texture(uNrm,uv+.5/2048.); vec3 n; n.xz=b.xy*2.-1.; n.y=sqrt(max(1.-dot(n.xz,n.xz),.004)); n=normalize(n); eN=n; eW=.75;
+    const frag = CV + LAND + /* glsl */`in vec3 vP; in float vGd; void main(){ if(uOut>.5){float fd=smoothstep(uFar0.x,uFar0.y,distance(vP,uCam)); if(fd>.99)discard;if(fd>0.)mvId=64.+fd*190.;} vec2 uv=uvH(vP.xz); vec4 b=texture(uNrm,uv+.5/2048.); vec3 n; n.xz=b.xy*2.-1.; n.y=sqrt(max(1.-dot(n.xz,n.xz),.004)); n=normalize(n); eN=n; eW=.75;
         float d=distance(vP,uCam); float ao=b.z,cw=0.; if(vGd>.004){ vec3 fn=normalize(cross(dFdx(vRel),dFdy(vRel))); if(dot(fn,vRel)>0.)fn=-fn; cw=smoothstep(.01,.12,vGd); n=normalize(mix(n,fn,cw*.92)); eN=n; ao*=mix(1.,.50,cw*smoothstep(0.,6.,vGd)); } vec2 pu=(vP.xz-POOLC+380.)/760.; float pw=0.; if(max(abs(pu.x-.5),abs(pu.y-.5))<.5)pw=textureLod(uPool,pu,0.).r;
         vec3 al=land(vP,n,ao,b.w,d,texture(uMask,uv).r); if(cw>0.){ // earth that was never meant to be seen: beds of it, one on another, each measured on its own face so that nothing is drawn out
           vec3 aw=pow(abs(n),vec3(5.)); aw/=aw.x+aw.y+aw.z; vec4 q1=texture(uNoise,vP.zy/23.)*aw.x+texture(uNoise,vP.xy/23.)*aw.z+texture(uNoise,vP.xz/23.)*aw.y,q2=texture(uNoise,vP.zy/4.1)*aw.x+texture(uNoise,vP.xy/4.1)*aw.z+texture(uNoise,vP.xz/4.1)*aw.y;
