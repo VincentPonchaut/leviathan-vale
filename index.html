@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Leviathan Vale</title>
-<meta name="claude:search" content="A 3D third-person exploration game about feeling tiny, with richly detailed cliffs and meadows under a midday sun and fine drawn edges. You run, leap, glide and swim through a valley beside an ocean that stands up as a 1,900 metre wall of water, and ride sky whales, rays, walking forests and a sea serpent. Open world, no combat.">
+<meta name="claude:search" content="A 3D third-person exploration game about feeling tiny in a bright, painted valley beside an ocean that stands up as a wall. You run up through five gears, climb cliffs and giants, glide, dive from the clouds and choose among seven powers such as catching a thrown light in flight. Thirteen painted looks, colossal clouds. Open world, no combat.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap">
@@ -49,9 +49,9 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
   <div><button id="start">Step into the valley</button></div>
   <div id="keys">
     <span><kbd data-k="w">W</kbd><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd> move</span>
-    <span><kbd>Shift</kbd> fast</span>
-    <span><kbd>Space</kbd> jump, hold in air to glide</span>
-    <span><kbd>Left mouse</kbd> hold for a great leap</span>
+    <span><kbd>Shift</kbd> tap again and again: faster</span>
+    <span><kbd>Space</kbd> jump, hold in air for wings</span>
+    <span><kbd>X</kbd> your blade</span><span><kbd data-k="e">E</kbd> your power</span><span><kbd>Tab</kbd> choose the power</span>
     <span><kbd>Right mouse</kbd> gaze at a giant</span>
     <span><kbd>R</kbd> hold time, aim and warp</span>
     <span><kbd data-k="f">F</kbd> call</span>
@@ -72,6 +72,17 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
 #gauge em{position:absolute;right:14px;bottom:58.8%;transform:translateY(50%);font-style:normal;font-size:13px;white-space:nowrap;opacity:.85;transition:opacity .3s}#gauge.near em{opacity:0}
 #me{position:absolute;left:50%;width:14px;height:14px;margin:0 0 -7px -7px;border-radius:50%;background:var(--coral);border:2px solid #fff;transition:bottom .2s linear}
 #alt{position:absolute;right:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+#nib{position:absolute;left:0;top:0;opacity:0;transition:opacity .12s;will-change:transform}
+#nib.on{opacity:1}
+#nib svg{position:absolute;left:-40px;top:-40px;width:80px;height:80px;overflow:visible;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(0,10,30,.95)) drop-shadow(0 0 9px rgba(96,150,255,.95))}
+#nib .r{animation:nib 5s linear infinite;transition:scale .16s cubic-bezier(.2,.9,.3,1)}
+#nib .t{stroke-width:1.6;opacity:.85;transition:opacity .12s,scale .16s}
+#nib .d{fill:#fff;stroke:none;transition:scale .16s,fill .12s}
+#nib.ink .r{scale:.56;animation-duration:.9s}
+#nib.ink .t{opacity:0;scale:.6}
+#nib.ink .d{scale:1.5;fill:#d9c6ff}
+#nib.no svg{opacity:.45}
+@keyframes nib{to{rotate:360deg}}
 #ret{position:absolute;left:50%;top:50%;opacity:0;transform:scale(1.5);transition:opacity .15s,transform .25s cubic-bezier(.2,.9,.3,1)}#ret.on{opacity:1;transform:none}
 #ret svg{position:absolute;left:-46px;top:-46px;width:92px;height:92px;overflow:visible;fill:none;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 3px rgba(0,14,26,.8))}
 #ret .arc{transform-origin:46px 46px;transition:transform .25s;transform:rotate(45deg) scale(1.18);opacity:.6}#ret.ok .arc{transform:none;opacity:1;stroke:#ffb26b}#ret .lid{opacity:0;transform-origin:46px 46px;transform:scaleY(.1);transition:.25s}#ret.alive .lid{opacity:1;transform:none}#ret .dot{fill:#fff;stroke:none}#ret.ok .dot{fill:#ff8a4a}
@@ -86,10 +97,31 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
   <div id="plate" class="name"><b></b><span></span><i></i></div>
   <div id="beacons" aria-hidden="true"></div>
   <div id="mark"><div><kbd>G</kbd><span></span></div></div>
+  <div id="nib" aria-hidden="true"><svg viewBox="-40 -40 80 80"><g class="r"><path d="M0-19a19 19 0 0 1 16.5 9.5M16.5 9.5A19 19 0 0 1 0 19M-16.5 9.5a19 19 0 0 1 0-19"/></g><path class="t" d="M0-33v9M0 24v9M-33 0h9M24 0h9"/><path class="d" d="M0-7.5L5 0 0 7.5-5 0z"/></svg></div>
   <div id="ret" aria-hidden="true"><svg viewBox="0 0 92 92"><g class="arc"><path d="M46 12a34 34 0 0 1 24 10M80 46a34 34 0 0 1-10 24M46 80a34 34 0 0 1-24-10M12 46a34 34 0 0 1 10-24"/><path d="M46 4v9M88 46h-9M46 88v-9M4 46h9"/></g><path class="lid" d="M22 46q24-22 48 0q-24 22-48 0z"/><circle class="dot" cx="46" cy="46" r="2.6"/></svg><span></span></div>
   <div id="gauge" aria-hidden="true"><em>sea level</em><div id="me"><div id="alt"></div></div></div>
+  <div id="pow"><div></div><kbd data-k="f">F</kbd><b></b></div>
   <div id="hint"></div>
 </div>
+<style>
+#pow{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(4.5vh,26px);display:grid;justify-items:center;gap:7px;text-align:center}
+#pow div{width:62px;height:62px;border-radius:50%;background:rgba(6,40,64,.42);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);display:grid;place-items:center}
+#pow svg,.pw svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#pow kbd{position:absolute;right:-6px;top:-6px;text-shadow:none}#pow b{font:600 13px/1.2 Figtree,system-ui,sans-serif;max-width:90px}
+#pow.new div{animation:powin .6s cubic-bezier(.2,1.7,.4,1)}@keyframes powin{0%{transform:scale(.5);background:var(--sun)}100%{transform:none}}
+.touch #pow{display:none}
+#hands{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);display:flex;gap:6px;opacity:0;transition:opacity .35s;pointer-events:none}#hands.show{opacity:1}#hands b{font:600 15px/1 Figtree,system-ui,sans-serif;color:rgba(255,255,255,.72);padding:7px 11px;border-radius:14px;background:rgba(40,6,14,.42);transition:transform .12s,background .12s,color .12s}#hands b.on{background:#d8342e;color:#fff;transform:scale(1.18)}
+#wheel{position:fixed;left:50%;top:50%;width:0;height:0;opacity:0;pointer-events:none;transition:opacity .14s;--r:min(27vh,34vw,210px)}
+.wheel #wheel{opacity:1}.wheel #wheel .pw{pointer-events:auto}
+.pw{position:absolute;width:76px;height:76px;margin:-38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(6,40,64,.62);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);transform:translate(calc(var(--x)*var(--r)*.4),calc(var(--y)*var(--r)*.4)) scale(.5);transition:transform .34s cubic-bezier(.2,1.7,.4,1),background .12s,color .12s;cursor:pointer}
+.wheel .pw{transform:translate(calc(var(--x)*var(--r)),calc(var(--y)*var(--r)))}.wheel .pw.sel{background:var(--sun);color:var(--deep);transform:translate(calc(var(--x)*var(--r)*1.06),calc(var(--y)*var(--r)*1.06)) scale(1.22)}
+.pw i{position:absolute;bottom:5px;font:600 11px/1 Figtree,system-ui,sans-serif;opacity:.75}
+.mid{position:absolute;width:calc(var(--r)*1.35);left:calc(var(--r)*-.675);top:0;transform:translateY(-50%);text-align:center;display:grid;gap:6px;text-shadow:0 1px 14px rgba(3,34,54,.9),0 0 3px rgba(3,34,54,.8)}
+.mid b{font:400 clamp(22px,3.4vh,34px)/1.05 Marcellus,Georgia,serif}.mid span{font-size:15px;line-height:1.35;text-wrap:balance}
+@media (max-height:520px){.pw{width:58px;height:58px;margin:-29px}.mid span{font-size:13px}}
+</style>
+<div id="hands"></div>
+<div id="wheel"></div>
 
 <style>
 #pads,#stick{display:none}
@@ -97,15 +129,15 @@ kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;padding:5p
 #pads button{position:fixed;text-shadow:0 1px 6px rgba(3,34,54,.8);width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:14px;background:rgba(6,48,74,.42);color:#fff;border:2px solid rgba(255,255,255,.6);touch-action:none}
 #pads button.on,#pads button.hold{background:var(--coral)}
 #pads [data-t=jump]{right:22px;bottom:26px;width:84px;height:84px}#pads [data-t=leap]{right:118px;bottom:26px}#pads [data-t=sprint]{right:104px;bottom:104px}#pads [data-t=gaze]{right:26px;bottom:124px}
-#pads [data-t=dive]{right:196px;bottom:26px;width:56px;height:56px}#pads [data-t=call]{right:26px;bottom:200px;width:56px;height:56px}#pads [data-t=menu]{left:16px;top:16px;width:58px;height:44px;border-radius:22px}
-#pads [data-t=aim]{right:104px;bottom:182px;width:58px;height:58px;font-size:12px;line-height:1.1}#pads [data-t=go]{right:180px;bottom:104px;background:#e2622a;display:none}.marked #pads [data-t=go]{display:block}
+#pads [data-t=dive]{right:196px;bottom:26px;width:56px;height:56px}#pads [data-t=rise]{right:196px;bottom:96px;width:56px;height:56px}#pads [data-t=chain]{right:266px;bottom:26px;width:56px;height:56px;font-size:13px}#pads [data-t=call]{right:26px;bottom:200px;width:56px;height:56px}#pads [data-t=menu]{left:16px;top:16px;width:58px;height:44px;border-radius:22px}
+#pads [data-t=pw]{right:118px;bottom:264px;width:58px;height:44px;border-radius:22px;font-size:12px}#pads [data-t=aim]{right:104px;bottom:182px;width:58px;height:58px;font-size:12px;line-height:1.1}#pads [data-t=go]{right:180px;bottom:104px;background:#e2622a;display:none}.marked #pads [data-t=go]{display:block}
 #stick{position:fixed;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.5);pointer-events:none}
 #nub{position:absolute;left:31px;top:31px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.75)}
 .touch #gauge{right:auto;left:34px;top:84px;height:26vh}.touch #gauge em{right:auto;left:14px}.touch #alt{right:auto;left:22px}.touch #plate{bottom:15vh}
 </style>
 <div id="stick"><div id="nub"></div></div>
 <div id="pads">
-  <button data-t="jump">Jump</button><button data-t="leap">Leap</button><button data-t="sprint">Fast</button><button data-t="gaze">Gaze</button><button data-t="dive">Down</button><button data-t="call">Call</button><button data-t="aim">Hold time</button><button data-t="go">Go</button><button data-t="menu">Menu</button>
+  <button data-t="jump">Jump</button><button data-t="leap">Power</button><button data-t="pw">Choose</button><button data-t="sprint">Fast</button><button data-t="gaze">Gaze</button><button data-t="rise">Up</button><button data-t="dive">Down</button><button data-t="cut">Blade</button><button data-t="chain">Chain</button><button data-t="call">Call</button><button data-t="aim">Hold time</button><button data-t="go">Go</button><button data-t="menu">Menu</button>
 </div>
 
 <style>
@@ -118,6 +150,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-item
 label{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:44px}
 select,input[type=range]{width:180px;font:16px Figtree,system-ui,sans-serif;accent-color:var(--coral)}select{height:44px;border-radius:10px;border:0;padding:0 12px;background:var(--ink);color:var(--deep)}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
+#world{margin:0 0 34px;display:grid;gap:12px;justify-items:start}#chart{width:min(100%,560px);height:auto;aspect-ratio:1;border-radius:18px;display:block}#world figcaption{max-width:52ch;font-size:15px;line-height:1.5;opacity:.85}
+body::after{content:'';position:fixed;inset:0;z-index:4;background:#dff3ff;opacity:0;pointer-events:none;transition:opacity .5s}body.veil::after{opacity:1;transition:none}
 #list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 40px;max-width:1200px}
 #list li{display:grid;gap:3px;justify-items:start;align-content:start;opacity:.55}#list li.ok{opacity:1}
 #list b{font:400 24px/1.15 Marcellus,Georgia,serif}#list li:not(.ok) b{font:400 16px/1.4 Figtree,system-ui,sans-serif}
@@ -128,32 +162,50 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--coral)}
   <div class="row"><button id="resume">Back to the valley</button><button id="tojournal" class="alt">Journal</button><button id="totune" class="alt">Camera, size and look sliders</button><button id="home" class="alt">Return to the first ledge</button><claude-share></claude-share></div>
   <div class="cols">
     <dl>
-      <dt><kbd data-k="w">W</kbd><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd></dt><dd>Move. Run straight up cliffs while fast</dd>
-      <dt><kbd>Shift</kbd></dt><dd>Fast: sprint, surge in the air, race underwater, skate on water</dd>
-      <dt><kbd>Space</kbd></dt><dd>Jump, jump again in the air, hold to glide. Dive to gain speed</dd>
-      <dt><kbd>Left mouse</kbd> <kbd data-k="e">E</kbd></dt><dd>Hold, aim, release: great leap, also out of the water</dd>
-      <dt><kbd>Right mouse</kbd> <kbd data-k="q">Q</kbd></dt><dd>Hold to gaze at the nearest giant. Every one of them can be landed on</dd>
-      <dt><kbd>R</kbd></dt><dd>Hold time still. Left mouse fires a light, <kbd>G</kbd> takes you to where it struck, even on a moving giant</dd>
-      <dt><kbd data-k="f">F</kbd></dt><dd>Call out, and see where you have not been</dd>
-      <dt><kbd data-k="c">C</kbd></dt><dd>Swim down, fall faster</dd>
-      <dt><kbd>Mouse wheel</kbd></dt><dd>Camera nearer or farther</dd>
-      <dt><kbd>T</kbd></dt><dd>Sliders for camera, field of view, hero size and haze</dd>
+      <dt><kbd data-k="w">W</kbd><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd></dt><dd>Move. Into a cliff, a trunk or a giant: climb. He bounds from hold to hold. Hold <kbd>Shift</kbd> and he tears up it. <kbd>Space</kbd> leaps up the wall. Press it again just as his hands catch and each leap goes further. Hold <kbd>Space</kbd> and he throws himself off, into his wings; a tap does the same when you look away from the wall or hold back. <kbd>C</kbd> lets go</dd>
+      <dt><kbd>Shift</kbd></dt><dd>The first tap makes you run, and each tap after it is one gear faster, five in all. But look at the thin line at your feet: two lights run in along it, once a beat. Tap as they meet and it is the next note of a tune and the next speed, ten in all, and those are far greater. The same on your wings; you can land in the middle of the tune and run on. In a jump: a burst. Running, jump again just as you land: each skip is faster than the last</dd>
+      <dt><kbd>Space</kbd></dt><dd>Jump, jump again in the air, hold to open your wings. Fly fast and low and he follows the land and the water by himself, up cliffs and round towers; let go, look down or hold <kbd>C</kbd> to come in. Hold it on the ground to gather force, for as long as you like, and let go. Two lights run together under you while you gather, here and with <kbd data-k="e">E</kbd>, <kbd data-k="c">C</kbd> and your power: let go as they meet, and it does far more</dd>
+      <dt><kbd data-k="e">E</kbd></dt><dd>Up. From anywhere: hold, for as long as you like, and let go. The longer, the higher</dd>
+      <dt><kbd data-k="c">C</kbd></dt><dd>Down. In the air: hold, let go, and fall like a comet. Standing: strike the ground. Running: slide. On a wall: tap to let go. In water: down</dd>
+      <dt><kbd>Right mouse</kbd> <kbd data-k="v">V</kbd></dt><dd>The chain. Hold: swing, and keep holding to swing on. Tap at a cliff, an island, a giant: be pulled there, over the edge if there is one near</dd>
+      <dt><kbd>Left mouse</kbd> <kbd data-k="f">F</kbd></dt><dd>Your power. Hold as long as you like: nothing happens until you let go. <kbd>Shift</kbd> while you hold, with this or any other charge: far more than you should, and the longer the wilder. <kbd data-k="c">C</kbd>: never mind</dd>
+      <dt><kbd>X</kbd> or middle button</dt><dd>The blade. Tap to draw and cut, tap on for the whole form, in the air too: every cut leaves the blade and flies on. Hold to crouch over the hilt: a line lies across the view, and that line is the cut. Left and right or the wheel turn it. What it will open lights up. The angle is a note: level is home, the higher the right hand the higher the note. It works in held time too. The giants are never harmed</dd>
+      <dt>The red thread</dt><dd>Six strings, side by side, and you run on one of them. <kbd data-k="a">A</kbd> <kbd data-k="d">D</kbd> or the wheel: over to the next string, and it sounds as you land on it. <kbd data-k="q">Q</kbd> <kbd data-k="e">E</kbd> cross two at once. <kbd>Shift</kbd> plays the one you are on; hold it, and the chord goes on being picked by itself. <kbd>X</kbd> plays all six; hold it for a rhythm. <kbd data-k="w">W</kbd> and <kbd data-k="s">S</kbd> move your hand to the next chord, and it stays there; <kbd>1</kbd> to <kbd>6</kbd> choose one. So hold <kbd>Shift</kbd>, tap <kbd data-k="s">S</kbd> now and then, and you have a song. The more you play, the faster it goes</dd>
+      <dt>In tune</dt><dd>While you hold the blade, what the line lies on hums, and two lights run in along the line. Let go as they meet. Then the cut goes as far as you can see, through towers, mountains, clouds and sky, and the land is not hurt by it. What is cut off comes down, breaks, and lies there: you can stand on it, while it falls and after. Off the beat the cut only reaches what is in front of you. There is another way: <kbd>Shift</kbd>. That opens everything too, and leaves it burnt. Tap <kbd>Shift</kbd> with <kbd>X</kbd>, without holding: once around you, for what has come too close. While time is held, cuts hang where you drew them and all go off when it moves again. And have you tried the sun?</dd>
+      <dt>Tunes</dt><dd>Some winds hum. Some roads of rings do too. The blade can hum back. What you have heard to the end is in the journal, drawn the way your hand goes</dd>
+      <dt>Too much dark</dt><dd>The world is calm. But what you do with <kbd>Shift</kbd> held is heard, and after a while something comes to look. The blade, a burst, wind and your own weight scatter it. Leave the dark alone and it grows quiet again. <em>The dark answers</em> in the pause menu turns this off, and the sliders under <kbd>T</kbd> say how soon, how many, how large and how loud.</dd>
+      <dt><kbd>Tab</kbd></dt><dd>Hold it and lean towards another power, then let go. Or press <kbd>1</kbd> to <kbd>9</kbd> and <kbd>0</kbd></dd>
+      <dt>Falling</dt><dd>Look down and hold forward to go head first, hold back to brake, sideways to steer</dd>
+      <dt><kbd>R</kbd></dt><dd>Hold time still. All your speed is gone at once, and you hang where you are. Left mouse, when you let go of it, throws a light, <kbd>G</kbd> takes you to it, in flight or where it struck, even on a moving giant. <kbd>Space</kbd> on the way: hurry</dd>
+      <dt><kbd data-k="q">Q</kbd></dt><dd>Hold to gaze at the nearest giant. Every one of them can be landed on</dd>
+      <dt><kbd data-k="b">B</kbd></dt><dd>Call out, and see where you have not been</dd>
+      <dt><kbd>L</kbd></dt><dd>Another way of painting the world, thirteen in all</dd>
+      <dt><kbd>Mouse wheel</kbd> <kbd>T</kbd></dt><dd>Camera distance. While you aim the blade, the wheel turns the cut. Sliders for camera, hero size, speeds, the swarm, the timing, clouds, birds, held time, haze and colour</dd>
+      <dt><kbd>Backspace</kbd></dt><dd>Everything that was cut is whole again</dd>
       <dt><kbd data-k="j">J</kbd> <kbd>Esc</kbd></dt><dd>Journal, this menu</dd>
     </dl>
     <div>
+      <label for="style">Look <select id="style"></select></label>
       <label for="q">Quality <select id="q"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+      <label for="up">Upscaled from <select id="up"><option value="auto">Automatic</option><option value=".4">40 % (fastest)</option><option value=".5">50 %</option><option value=".59">59 %</option><option value=".67">67 % (finest)</option><option value="1">100 % (no upscaling)</option></select></label>
       <label for="vol">Volume <input id="vol" type="range" min="0" max="1" step=".05"></label>
       <label for="inv">Invert vertical look <input id="inv" type="checkbox"></label>
       <label for="full" id="fullrow" hidden>Full screen <input id="full" type="checkbox"></label>
       <label for="calm">Calmer camera <input id="calm" type="checkbox"></label>
-      <p>A gamepad works too: left trigger gazes, right trigger is fast, A jumps, X leaps, Y calls. Left bumper holds time, X then fires, up on the pad goes there.</p>
+      <label for="dark">The dark answers <input id="dark" type="checkbox"></label>
+      <p style="margin:.8em 0"><button id="speed" class="alt">Check the speed</button></p>
+      <textarea id="spout" readonly hidden aria-label="Speed check" style="width:100%;height:64px;box-sizing:border-box;border:0;border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--deep);background:var(--ink);white-space:pre"></textarea>
+      <p>A gamepad works too, and the hints change to its buttons: A jumps, Y rises, B drops, left trigger is the chain, right trigger is Shift, X is your power, the right shoulder button is the blade. On the red thread the left stick or the pad changes string, up and down choose the chord, Y and B cross two strings, right trigger plays one (held: goes on picking), right shoulder plays all six (held: a rhythm). Hold down on the pad and lean the right stick to choose the power. Left bumper holds time, X then throws, up on the pad goes there. Left on the pad calls, right gazes.</p>
       <p>Water: waves, sun glitter and light on the lake bed are adapted from <a href="https://patch.gg/rehan/sierra-water" target="_blank" rel="noopener">Sierra Water by Rehan</a> (MIT). Foam texture by Rehan, unchanged, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+      <p>The sea: dolphins, sardines, crystal jellies, the light nets, the mirror under the surface and the splashes are adapted from <a href="https://github.com/gianfrancobarone/atoll-outer-reef" target="_blank" rel="noopener">Atoll: Outer Reef</a> by Maksymilian Dendura and Gianfranco Barone (MIT), itself a fork of Abyssal Garden by Noniv.</p>
+      <p>Trees grown with <a href="https://github.com/dgreenheck/ez-tree" target="_blank" rel="noopener">ez-tree by Daniel Greenheck</a> (MIT). The sword's sound: “Sword slash and swing” by DavidDumaisAudio, from Pixabay. Rock and moss scans from <a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, bark from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). Sharpening after AMD FidelityFX RCAS (MIT). The brush is an anisotropic Kuwahara filter after Kyprianidis and others.</p>
     </div>
   </div>
 </section>
 <section id="journal" class="sheet" hidden>
   <div><h2>Journal</h2><p id="count" style="margin:.5em 0 0"></p></div>
   <div class="row"><button id="jback">Back to the valley</button></div>
+  <figure id="world"><canvas id="chart" width="768" height="768" aria-label="Map of the round world"></canvas><figcaption>The world is round. Go far enough any way and you come home from the other side. Click on a country you have been to and you are there.</figcaption></figure>
   <ul id="list"></ul>
 </section>
 
