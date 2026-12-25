@@ -1,5 +1,6 @@
 // Ysmere, the Pale Wing. One long body wound round a mountain; it sleeps, watches, stretches, and now and then flies.
 // Everything hangs on a spine that follows a closed track: up the coil, off the summit, round the valley, home again.
+import { coarse, edge } from './cull.js';
 import * as THREE from 'three';
 import { G, mk, V, R, SEA, clamp, lerp, ss, damp } from './core.js';
 import { smax, sculpt, smin, cap, ell, Rig, knee, exact, facet } from './sdf.js';
@@ -65,7 +66,7 @@ const WP = { // wing joints, in the body's frame at the shoulder: outward, up, f
 
 export async function makeWyrm(scene, shadows, prog) {
   const T = track(), Ln = 700, L = T.coil + Ln; WYRM.len = Math.round(L); const uSp = new Float32Array(N * 3 * 4), tex = new THREE.DataTexture(uSp, N, 3, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter;
-  const uV0 = { value: new THREE.Vector2(0, 0) }, U = { uSp: { value: tex }, uBr: { value: 0 }, uGlow: { value: .4 } }; const at = V(THRONE.x, THRONE.y, THRONE.z), mid = V(THRONE.x, THRONE.y - 200, THRONE.z); const add = (g, o, far = true) => { const m = new THREE.Mesh(g, mk({ shadow: true, ...o })); m.frustumCulled = false; scene.add(m); shadows.add(m, false, true, far); return m; };
+  const uV0 = { value: new THREE.Vector2(0, 0) }, U = { uSp: { value: tex }, uBr: { value: 0 }, uGlow: { value: .4 } }; const at = V(THRONE.x, THRONE.y, THRONE.z), mid = V(THRONE.x, THRONE.y - 200, THRONE.z); const add = (g, o, far = true) => { const m = new THREE.Mesh(g, mk({ shadow: true, ...o })); m.frustumCulled = false; m.userData.bq = (see, sh) => !solid || see(mid.x, mid.y, mid.z, solid.rad + (sh ? 160 : 520)) || see(at.x, at.y, at.z, 60 * hs); if (g.attributes.aBi && g.index?.count > 30000) m.userData.sg = g.userData.sg ||= coarse(g, edge(g) * 2.2); scene.add(m); shadows.add(m, false, true, far); return m; };
   // ---- body: a tube, a crest down the back
   { const S = 460, K = 44, p = [], ix = []; for (let j = 0; j <= S; j++) for (let i = 0; i <= K; i++) p.push(i / K, Math.pow(j / S, 1.06), 0); for (let j = 0; j < S; j++) for (let i = 0; i < K; i++) { const a = j * (K + 1) + i; ix.push(a, a + K + 1, a + 1, a + 1, a + K + 1, a + K + 2); } const cap0 = p.length / 3; p.push(0, 1, 3); for (let i = 0; i < K; i++) ix.push(S * (K + 1) + i, cap0, S * (K + 1) + i + 1);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix);

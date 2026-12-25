@@ -210,6 +210,9 @@ vec3 shade(vec3 alb,vec3 n,vec3 p,float ao,float wrap,float tr,float sp,float gl
   return c+pulseGlow(p)*(.25+alb)+(alb+.015)*lamps(p,n);}
 `;
 
+// the same light for the corners of things so small that every pixel of them would come out alike: shadeV(albedo, normal, place, ao, wrap, through, sunlight)
+export const SHADEV = (() => { let s = FRAG.slice(FRAG.indexOf('float cel('), FRAG.indexOf('  return c+pulseGlow')); s = s.replace(/#ifdef REL[\s\S]*?#endif/, '').replace('fwidth(k)', '.06').replace('vec3 shade(', 'vec3 shadeV(').replace('float ao,float wrap,float tr,float sp,float gl)', 'float ao,float wrap,float tr,float vis)').replace('float vis=gVis>=0.?gVis:sunVis(p,n);', 'const float sp=0.,gl=18.,rW=0.;').replace('NOUT(dot(eN,eN)>.1?eN:n,eW);', ''); return s + '  return c+pulseGlow(p)*(.25+alb)+(alb+.015)*lamps(p,n);}\n'; })();
+
 // Build a ShaderMaterial plus the matching shadow-pass material from one source.
 const VVG = 'uniform vec3 uCa0,uCa1; vec4 VV(vec3 p,float w){vec3 d=abs(cameraPosition-uCam);return vec4(mat3(viewMatrix)*(d.x+d.y+d.z<.01?(p-uCa0)-uCa1:p-cameraPosition),w);} vec4 VV(float x,float y,float z,float w){return VV(vec3(x,y,z),w);}\n';
 export function mk(src) { let { vert, frag, uniforms = {}, side = THREE.FrontSide, shadow = false, alpha = '', transparent = false, blending, defines = {}, depthTest = true, depthWrite = true } = src;
